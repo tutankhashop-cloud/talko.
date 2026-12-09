@@ -17,62 +17,31 @@
   --pink:#d946ef;
   --muted:#aaa4bd;
 }
-
 *{box-sizing:border-box}
-
 body{
-  margin:0;
-  min-height:100vh;
-  background:
-    radial-gradient(ellipse at 15% 0%,#5121a544,transparent 42%),
-    radial-gradient(ellipse at 90% 80%,#a21caf22,transparent 40%),
-    var(--bg);
-  color:white;
-  font-family:Inter,Arial,sans-serif;
+  margin:0;min-height:100vh;
+  background:radial-gradient(ellipse at 15% 0%,#5121a544,transparent 42%),radial-gradient(ellipse at 90% 80%,#a21caf22,transparent 40%),var(--bg);
+  color:white;font-family:Inter,Arial,sans-serif;
 }
-
 button,input,select{font:inherit}
 button{cursor:pointer}
-
 .hidden{display:none!important}
 
 /* SCHERMATA INIZIALE */
-
 #talkoSplash{
-  position:fixed;
-  inset:0;
-  z-index:99999;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
+  position:fixed;inset:0;z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
   overflow:hidden;
   background:radial-gradient(circle at 50% 45%,#54218b 0%,#211039 35%,#0b0813 75%,#07060d 100%);
   transition:opacity .7s ease,visibility .7s ease;
 }
-
-#talkoSplash.hide{
-  opacity:0;
-  visibility:hidden;
-  pointer-events:none;
-}
-
-.splash-particles{
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-}
-
+#talkoSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-particles{position:absolute;inset:0;pointer-events:none}
 .splash-particles span{
-  position:absolute;
-  width:4px;
-  height:4px;
-  border-radius:50%;
-  background:#d8b4fe;
-  box-shadow:0 0 15px #c084fc,0 0 25px #a855f7;
+  position:absolute;width:4px;height:4px;border-radius:50%;
+  background:#d8b4fe;box-shadow:0 0 15px #c084fc,0 0 25px #a855f7;
   animation:particleFloat 5s infinite ease-in-out;
 }
-
 .splash-particles span:nth-child(1){left:15%;top:20%}
 .splash-particles span:nth-child(2){left:80%;top:25%;animation-delay:1s}
 .splash-particles span:nth-child(3){left:25%;top:75%;animation-delay:2s}
@@ -81,66 +50,34 @@ button{cursor:pointer}
 .splash-particles span:nth-child(6){left:90%;top:55%;animation-delay:2.5s}
 .splash-particles span:nth-child(7){left:10%;top:55%;animation-delay:1.2s}
 .splash-particles span:nth-child(8){left:60%;top:90%;animation-delay:2.2s}
-
 @keyframes particleFloat{
   0%,100%{transform:translateY(0) scale(.7);opacity:.3}
   50%{transform:translateY(-35px) scale(1.5);opacity:1}
 }
-
 .splash-orb{
-  width:112px;
-  height:112px;
-  display:grid;
-  place-items:center;
-  border-radius:50%;
-  font-size:48px;
-  color:white;
-  background:linear-gradient(145deg,#c4a5ff,#7c3aed,#d946ef);
+  width:112px;height:112px;display:grid;place-items:center;border-radius:50%;
+  font-size:48px;color:white;background:linear-gradient(145deg,#c4a5ff,#7c3aed,#d946ef);
   box-shadow:0 0 35px #a855f7,0 0 90px #9333ea77;
-  animation:splashPulse 1.4s ease-in-out infinite alternate;
-  position:relative;
-  z-index:2;
+  animation:splashPulse 1.4s ease-in-out infinite alternate;position:relative;z-index:2;
 }
-
 @keyframes splashPulse{
   from{transform:scale(.94);filter:brightness(.9)}
   to{transform:scale(1.07);filter:brightness(1.3)}
 }
-
 .splash-logo{
-  position:relative;
-  z-index:2;
-  margin-top:28px;
-  font-size:58px;
-  font-weight:900;
-  letter-spacing:-4px;
-  color:white;
-  text-shadow:0 0 30px #a855f7;
+  position:relative;z-index:2;margin-top:28px;font-size:58px;font-weight:900;
+  letter-spacing:-4px;color:white;text-shadow:0 0 30px #a855f7;
 }
-
 .splash-logo span{color:#d946ef}
-
 #splashTagline{
-  position:relative;
-  z-index:2;
-  margin-top:12px;
-  font-size:10px;
-  letter-spacing:4px;
-  color:#e9d5ff;
-  text-align:center;
+  position:relative;z-index:2;margin-top:12px;font-size:10px;
+  letter-spacing:4px;color:#e9d5ff;text-align:center;
 }
-
 .splash-loader{
-  position:relative;
-  z-index:2;
-  width:100px;
-  height:3px;
-  margin-top:38px;
-  border-radius:10px;
-  background:linear-gradient(90deg,#7c3aed,#e879f9);
+  position:relative;z-index:2;width:100px;height:3px;margin-top:38px;
+  border-radius:10px;background:linear-gradient(90deg,#7c3aed,#e879f9);
   animation:splashLoad 1.3s ease-in-out infinite;
 }
-
 @keyframes splashLoad{
   0%{transform:scaleX(.2);opacity:.5}
   50%{transform:scaleX(1);opacity:1}
@@ -148,399 +85,144 @@ button{cursor:pointer}
 }
 
 /* PERMESSI */
-
 #permissionScreen{
-  position:fixed;
-  inset:0;
-  z-index:100000;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:22px;
+  position:fixed;inset:0;z-index:100000;display:flex;
+  align-items:center;justify-content:center;padding:22px;
   background:radial-gradient(circle at center,#51218b,#090711 75%);
 }
-
 .permission-card{
-  width:100%;
-  max-width:390px;
-  padding:32px 25px;
-  text-align:center;
-  background:#151222;
-  border:1px solid #a78bfa66;
-  border-radius:25px;
+  width:100%;max-width:390px;padding:32px 25px;text-align:center;
+  background:#151222;border:1px solid #a78bfa66;border-radius:25px;
   box-shadow:0 0 50px #8b5cf644;
 }
-
-.permission-icon{
-  font-size:58px;
-  margin-bottom:12px;
-}
-
-.permission-card h2{
-  font-size:26px;
-  margin:10px 0;
-  letter-spacing:-1px;
-}
-
-.permission-card p{
-  color:#aaa4bd;
-  font-size:13px;
-  line-height:1.7;
-}
-
+.permission-icon{font-size:58px;margin-bottom:12px}
+.permission-card h2{font-size:26px;margin:10px 0;letter-spacing:-1px}
+.permission-card p{color:#aaa4bd;font-size:13px;line-height:1.7}
 #permissionBtn{
-  width:100%;
-  padding:17px;
-  margin-top:17px;
-  border:0;
-  border-radius:15px;
-  color:white;
-  font-size:13px;
-  font-weight:900;
+  width:100%;padding:17px;margin-top:17px;border:0;border-radius:15px;
+  color:white;font-size:13px;font-weight:900;
   background:linear-gradient(110deg,#7c3aed,#a855f7,#d946ef);
   box-shadow:0 7px 25px #8b5cf655;
 }
-
-#permissionBtn:disabled{
-  opacity:.5;
-}
-
-#permissionError{
-  color:#ff9292;
-  font-size:12px;
-}
+#permissionBtn:disabled{opacity:.5}
+#permissionError{color:#ff9292;font-size:12px}
 
 /* APPLICAZIONE */
-
 .app{max-width:1180px;margin:auto;padding:20px}
-
-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:12px 4px 25px;
-}
-
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 25px}
 .logo{
-  font-size:34px;
-  font-weight:900;
-  letter-spacing:-2px;
+  font-size:34px;font-weight:900;letter-spacing:-2px;
   background:linear-gradient(100deg,#fff,#c4a5ff,#e879f9);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-
-.tagline{
-  font-size:10px;
-  color:#aaa4bd;
-  letter-spacing:3px;
-  margin-top:3px;
-}
-
+.tagline{font-size:10px;color:#aaa4bd;letter-spacing:3px;margin-top:3px}
 .online{
-  border:1px solid #a78bfa44;
-  background:#8b5cf622;
-  border-radius:30px;
-  padding:10px 14px;
-  font-size:11px;
-  color:#ddcaff;
+  border:1px solid #a78bfa44;background:#8b5cf622;border-radius:30px;
+  padding:10px 14px;font-size:11px;color:#ddcaff;
 }
-
-.online i{
-  display:inline-block;
-  width:7px;
-  height:7px;
-  background:#a78bfa;
-  border-radius:50%;
-  margin-right:7px;
-}
-
-.layout{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 310px;
-  gap:18px;
-}
-
+.online i{display:inline-block;width:7px;height:7px;background:#a78bfa;border-radius:50%;margin-right:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
 .main{min-width:0}
-
-.hero{
-  text-align:center;
-  margin:0 0 17px;
-}
-
-.hero h1{
-  font-size:clamp(23px,4vw,36px);
-  margin:0 0 8px;
-  letter-spacing:-1.5px;
-}
-
+.hero{text-align:center;margin:0 0 17px}
+.hero h1{font-size:clamp(23px,4vw,36px);margin:0 0 8px;letter-spacing:-1.5px}
 .hero h1 span{
   background:linear-gradient(90deg,#a78bfa,#e879f9);
-  -webkit-background-clip:text;
-  background-clip:text;
-  color:transparent;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-
-.hero p{
-  margin:0;
-  color:var(--muted);
-  font-size:13px;
-}
-
+.hero p{margin:0;color:var(--muted);font-size:13px}
 .video-shell{
-  position:relative;
-  overflow:hidden;
-  border-radius:25px;
+  position:relative;overflow:hidden;border-radius:25px;
   background:linear-gradient(145deg,#211538,#0d0b16 55%,#21112c);
-  border:1px solid #a78bfa55;
-  min-height:390px;
-  aspect-ratio:16/10;
+  border:1px solid #a78bfa55;min-height:390px;aspect-ratio:16/10;
   box-shadow:0 20px 70px #0008,0 0 35px #8b5cf622;
 }
-
 #remoteVideo{
-  width:100%;
-  height:100%;
-  position:absolute;
-  inset:0;
-  object-fit:cover;
-  background:#100d1a;
+  width:100%;height:100%;position:absolute;inset:0;
+  object-fit:cover;background:#100d1a;
 }
-
 .video-placeholder{
-  position:absolute;
-  inset:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:25px;
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:25px;
   background:radial-gradient(circle,#8b5cf633,transparent 55%);
 }
-
 .orb{
-  width:94px;
-  height:94px;
-  border-radius:50%;
+  width:94px;height:94px;border-radius:50%;
   background:linear-gradient(145deg,#a78bfa,#6d28d9);
-  display:grid;
-  place-items:center;
-  font-size:38px;
-  box-shadow:0 0 45px #8b5cf677;
-  animation:float 3s ease-in-out infinite;
+  display:grid;place-items:center;font-size:38px;
+  box-shadow:0 0 45px #8b5cf677;animation:float 3s ease-in-out infinite;
 }
-
-@keyframes float{
-  50%{transform:translateY(-9px);box-shadow:0 0 65px #d946ef88}
-}
-
+@keyframes float{50%{transform:translateY(-9px);box-shadow:0 0 65px #d946ef88}}
 .video-placeholder h2{font-size:20px;margin:20px 0 7px}
 .video-placeholder p{font-size:13px;color:var(--muted);margin:0}
-
 #localVideo{
-  position:absolute;
-  right:17px;
-  top:17px;
-  width:clamp(95px,22%,180px);
-  aspect-ratio:4/5;
-  object-fit:cover;
-  z-index:4;
-  border:2px solid #c4a5ff;
-  border-radius:17px;
-  background:#211538;
+  position:absolute;right:17px;top:17px;width:clamp(95px,22%,180px);
+  aspect-ratio:4/5;object-fit:cover;z-index:4;
+  border:2px solid #c4a5ff;border-radius:17px;background:#211538;
   box-shadow:0 8px 25px #0008;
 }
-
 .video-label{
-  position:absolute;
-  left:16px;
-  bottom:15px;
-  z-index:4;
-  background:#080611bb;
-  border:1px solid #ffffff22;
-  padding:8px 12px;
-  border-radius:30px;
-  font-size:11px;
-  backdrop-filter:blur(12px);
+  position:absolute;left:16px;bottom:15px;z-index:4;
+  background:#080611bb;border:1px solid #ffffff22;
+  padding:8px 12px;border-radius:30px;font-size:11px;backdrop-filter:blur(12px);
 }
-
-.controls{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:10px;
-  padding:17px 0;
-}
-
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:17px 0}
 .btn{
-  border:1px solid #ffffff18;
-  border-radius:14px;
-  padding:14px 19px;
-  color:white;
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:.5px;
-  background:#1a1726;
-  transition:.2s;
-  min-width:110px;
+  border:1px solid #ffffff18;border-radius:14px;padding:14px 19px;
+  color:white;font-size:12px;font-weight:800;letter-spacing:.5px;
+  background:#1a1726;transition:.2s;min-width:110px;
 }
-
 .btn:hover{transform:translateY(-2px);filter:brightness(1.2)}
-
 .btn.primary{
-  border:0;
-  background:linear-gradient(110deg,#7c3aed,#a855f7,#d946ef);
+  border:0;background:linear-gradient(110deg,#7c3aed,#a855f7,#d946ef);
   box-shadow:0 7px 25px #8b5cf655;
 }
-
-.btn.danger{
-  background:#ef44441c;
-  border-color:#ef444455;
-  color:#ff9292;
-}
-
-.btn:disabled{
-  opacity:.45;
-  cursor:not-allowed;
-  transform:none;
-}
-
+.btn.danger{background:#ef44441c;border-color:#ef444455;color:#ff9292}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .sidebar{
-  background:#12101edb;
-  border:1px solid #ffffff18;
-  border-radius:23px;
-  padding:20px;
-  height:fit-content;
-  backdrop-filter:blur(18px);
+  background:#12101edb;border:1px solid #ffffff18;border-radius:23px;
+  padding:20px;height:fit-content;backdrop-filter:blur(18px);
 }
-
 .section-title{font-size:13px;font-weight:800;margin:0 0 17px}
-
 .field{margin-bottom:13px}
-
-.field label{
-  display:block;
-  color:var(--muted);
-  font-size:11px;
-  margin:0 0 7px;
-}
-
+.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 7px}
 .field input,.field select{
-  width:100%;
-  padding:13px;
-  border-radius:12px;
-  border:1px solid #ffffff1c;
-  background:#0d0b16;
-  color:white;
-  outline:none;
+  width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff1c;
+  background:#0d0b16;color:white;outline:none;
 }
-
 .field input:focus,.field select:focus{border-color:#9b72f6}
 .field select option{background:#12101e}
-
-.check{
-  display:flex;
-  gap:9px;
-  align-items:flex-start;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
-  margin:15px 0;
-}
-
+.check{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.5;margin:15px 0}
 .check input{accent-color:#9b72f6;margin-top:2px}
-
 .status{
-  border:1px solid #a78bfa33;
-  background:#8b5cf618;
-  padding:12px;
-  border-radius:13px;
-  color:#d8c6ff;
-  font-size:12px;
-  margin:14px 0;
-  min-height:42px;
-}
-
-.chat{
-  margin-top:17px;
-  background:#12101edb;
-  border:1px solid #ffffff18;
-  border-radius:21px;
-  padding:16px;
-}
-
-.chat-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:12px;
-}
-
-.chat-head strong{font-size:13px}
-.chat-head span{font-size:10px;color:var(--muted)}
-
-.messages{
-  height:125px;
-  overflow-y:auto;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  padding:4px 0 12px;
-}
-
-.message{
-  max-width:85%;
-  padding:9px 12px;
-  border-radius:12px;
-  font-size:12px;
-  line-height:1.4;
-  background:#211b31;
-  align-self:flex-start;
+  border:1px solid #a78bfa33;background:#8b5cf618;padding:12px;
+  border-radius:13px;color:#d8c6ff;font-size:12px;margin:14px 0;min-height:42px;
   overflow-wrap:anywhere;
 }
-
-.message.you{
-  align-self:flex-end;
-  background:linear-gradient(110deg,#7139c9,#9333b9);
+.chat{margin-top:17px;background:#12101edb;border:1px solid #ffffff18;border-radius:21px;padding:16px}
+.chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chat-head strong{font-size:13px}
+.chat-head span{font-size:10px;color:var(--muted)}
+.messages{height:125px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
+.message{
+  max-width:85%;padding:9px 12px;border-radius:12px;font-size:12px;
+  line-height:1.4;background:#211b31;align-self:flex-start;overflow-wrap:anywhere;
 }
-
+.message.you{align-self:flex-end;background:linear-gradient(110deg,#7139c9,#9333b9)}
 .chat-send{display:flex;gap:8px}
-
 .chat-send input{
-  flex:1;
-  min-width:0;
-  background:#0d0b16;
-  border:1px solid #ffffff20;
-  border-radius:12px;
-  padding:12px;
-  color:white;
-  outline:none;
+  flex:1;min-width:0;background:#0d0b16;border:1px solid #ffffff20;
+  border-radius:12px;padding:12px;color:white;outline:none;
 }
-
 .chat-send button{
-  border:0;
-  border-radius:12px;
-  padding:0 16px;
-  color:white;
-  background:linear-gradient(110deg,#7c3aed,#c026d3);
-  font-weight:800;
+  border:0;border-radius:12px;padding:0 16px;color:white;
+  background:linear-gradient(110deg,#7c3aed,#c026d3);font-weight:800;
 }
-
-footer{
-  text-align:center;
-  color:#777187;
-  font-size:10px;
-  padding:25px 0 10px;
-}
-
+footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
 @media(max-width:850px){
   .layout{grid-template-columns:1fr}
   .sidebar{order:-1}
   .video-shell{min-height:300px;aspect-ratio:4/3}
 }
-
 @media(max-width:480px){
   .app{padding:13px}
   .logo{font-size:29px}
@@ -554,8 +236,6 @@ footer{
 
 <body>
 
-<!-- SCHERMATA APERTURA -->
-
 <div id="talkoSplash">
   <div class="splash-particles">
     <span></span><span></span><span></span><span></span>
@@ -566,8 +246,6 @@ footer{
   <div id="splashTagline">IL MONDO TI ASPETTA</div>
   <div class="splash-loader"></div>
 </div>
-
-<!-- SCHERMATA PERMESSI -->
 
 <div id="permissionScreen" class="hidden">
   <div class="permission-card">
@@ -584,7 +262,6 @@ footer{
 </div>
 
 <div class="app">
-
 <header>
   <div>
     <div class="logo">TALKO.</div>
@@ -594,9 +271,7 @@ footer{
 </header>
 
 <div class="layout">
-
 <main class="main">
-
   <div class="hero">
     <h1>Il mondo è a un <span>incontro</span> di distanza.</h1>
     <p>Conosci nuove persone, ovunque si trovino.</p>
@@ -605,13 +280,11 @@ footer{
   <div class="video-shell">
     <video id="remoteVideo" autoplay playsinline class="hidden"></video>
     <video id="localVideo" autoplay muted playsinline class="hidden"></video>
-
     <div class="video-placeholder" id="placeholder">
       <div class="orb">✦</div>
       <h2>La tua prossima connessione</h2>
       <p>Imposta il tuo profilo e premi INIZIA.</p>
     </div>
-
     <div class="video-label" id="videoLabel">● TALKO VIDEO</div>
   </div>
 
@@ -627,21 +300,17 @@ footer{
       <strong>CHAT TALKO</strong>
       <span>Messaggi in tempo reale</span>
     </div>
-
     <div class="messages" id="messages">
       <div class="message">I tuoi messaggi appariranno qui.</div>
     </div>
-
     <div class="chat-send">
       <input id="chatInput" maxlength="500" placeholder="Scrivi un messaggio..." disabled>
       <button id="sendBtn" disabled>INVIA</button>
     </div>
   </section>
-
 </main>
 
 <aside class="sidebar">
-
   <h3 class="section-title">✦ PERSONALIZZA IL TUO INCONTRO</h3>
 
   <div class="field">
@@ -702,20 +371,17 @@ footer{
   <div style="font-size:10px;color:#8e879e;line-height:1.6">
     Non condividere dati personali con sconosciuti. Rispetta gli altri utenti.
   </div>
-
 </aside>
 </div>
 
 <footer>
   © TALKO — MEET THE WORLD · Rispetta gli altri. Divertiti in sicurezza.
 </footer>
-
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 
 <script type="module">
-
 import {
   Room,
   RoomEvent,
@@ -738,7 +404,6 @@ function status(message){
 
 function showControls(active){
   $("startBtn").classList.toggle("hidden",active);
-
   ["nextBtn","reportBtn","exitBtn"].forEach(id=>{
     $(id).classList.toggle("hidden",!active);
   });
@@ -759,16 +424,11 @@ function addMessage(message,who){
 /* RICHIESTA PERMESSI */
 
 async function requestMediaPermission(){
-
   const button=$("permissionBtn");
   const error=$("permissionError");
 
-  if(!navigator.mediaDevices ||
-     !navigator.mediaDevices.getUserMedia){
-
-    error.textContent=
-      "Il browser non supporta la videocamera. Apri TALKO tramite Safari o un browser compatibile e usa HTTPS.";
-
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    error.textContent="Il browser non supporta la videocamera. Apri TALKO tramite Safari o un browser compatibile e usa HTTPS.";
     return false;
   }
 
@@ -779,7 +439,6 @@ async function requestMediaPermission(){
   let stream=null;
 
   try{
-
     stream=await navigator.mediaDevices.getUserMedia({
       audio:{
         echoCancellation:true,
@@ -795,64 +454,43 @@ async function requestMediaPermission(){
 
     mediaPermissionGranted=true;
 
-    // Il controllo iniziale serve solo a ottenere il consenso.
-    // I flussi effettivi saranno creati da LiveKit alla connessione.
-
+    // Il flusso di prova viene chiuso.
+    // LiveKit creerà i flussi effettivi al momento del collegamento.
     stream.getTracks().forEach(track=>track.stop());
     stream=null;
 
     $("permissionScreen").classList.add("hidden");
     $("startBtn").disabled=false;
-
     status("Fotocamera e microfono autorizzati! ✨");
-
     return true;
 
   }catch(e){
-
     console.error("Errore permessi:",e);
 
-    if(e.name==="NotAllowedError" ||
-       e.name==="PermissionDeniedError"){
-
-      error.textContent=
-        "Accesso negato. Devi autorizzare fotocamera e microfono nelle impostazioni del browser.";
-
+    if(e.name==="NotAllowedError" || e.name==="PermissionDeniedError"){
+      error.textContent="Accesso negato. Devi autorizzare fotocamera e microfono nelle impostazioni del browser.";
     }else if(e.name==="NotFoundError"){
-
-      error.textContent=
-        "Non abbiamo trovato una videocamera o un microfono disponibili.";
-
+      error.textContent="Non abbiamo trovato una videocamera o un microfono disponibili.";
     }else{
-
-      error.textContent=
-        "Impossibile attivare i dispositivi. Riprova.";
-
+      error.textContent="Impossibile attivare i dispositivi. Riprova.";
     }
 
     return false;
 
   }finally{
-
     if(stream){
       stream.getTracks().forEach(track=>track.stop());
     }
-
     button.disabled=false;
     button.textContent="RIPROVA";
-
   }
 }
 
-$("permissionBtn").addEventListener(
-  "click",
-  requestMediaPermission
-);
+$("permissionBtn").addEventListener("click",requestMediaPermission);
 
 /* GESTIONE VIDEOCHAT */
 
 function stopRoom(){
-
   if(room){
     room.disconnect();
     room=null;
@@ -869,26 +507,20 @@ function stopRoom(){
 
   $("remoteVideo").srcObject=null;
   $("localVideo").srcObject=null;
-
   $("remoteVideo").classList.add("hidden");
   $("localVideo").classList.add("hidden");
-
   $("placeholder").classList.remove("hidden");
 
   matched=false;
-
   $("chatInput").disabled=true;
   $("sendBtn").disabled=true;
 }
 
 async function startRoom(access){
-
   if(busy)return;
-
   busy=true;
 
   try{
-
     stopRoom();
 
     if(!mediaPermissionGranted){
@@ -913,28 +545,19 @@ async function startRoom(access){
     });
 
     room.on(RoomEvent.TrackSubscribed,track=>{
-
       if(track.kind==="video"){
-
         $("placeholder").classList.add("hidden");
         $("remoteVideo").classList.remove("hidden");
-
         track.attach($("remoteVideo"));
-
         $("remoteVideo").play().catch(()=>{});
-
       }
 
       if(track.kind==="audio"){
-
         const audio=track.attach();
         audio.autoplay=true;
         document.body.appendChild(audio);
-
         audio.play().catch(()=>{});
-
       }
-
     });
 
     room.on(RoomEvent.TrackUnsubscribed,track=>{
@@ -942,14 +565,14 @@ async function startRoom(access){
     });
 
     room.on(RoomEvent.Disconnected,()=>{
-
       matched=false;
       status("Connessione video terminata.");
-
     });
 
+    // COLLEGAMENTO LIVEKIT
     await room.connect(access.serverUrl,access.token);
 
+    // CREAZIONE AUDIO E VIDEO
     localTracks=await createLocalTracks({
       audio:{
         echoCancellation:true,
@@ -962,56 +585,41 @@ async function startRoom(access){
     });
 
     for(const track of localTracks){
-
       await room.localParticipant.publishTrack(track);
 
       if(track.kind==="video"){
-
         track.attach($("localVideo"));
         $("localVideo").classList.remove("hidden");
-
         $("localVideo").play().catch(()=>{});
-
       }
-
     }
 
     $("placeholder").classList.add("hidden");
-
     $("chatInput").disabled=false;
     $("sendBtn").disabled=false;
-
     matched=true;
-
     status("Videochat connessa! ✨");
 
   }catch(error){
+    console.error("ERRORE TALKO VIDEO:",error);
 
-    console.error("Errore videochat:",error);
+    // DIAGNOSTICA DETTAGLIATA DEL PROBLEMA
+    const errorName=error?.name || "Error";
+    const errorMessage=error?.message || String(error);
 
     stopRoom();
 
-    if(error.name==="NotAllowedError"){
-
-      status("Accesso a videocamera o microfono negato. Controlla i permessi.");
-
-    }else{
-
-      status("Errore di collegamento video. Riprova.");
-
-    }
+    status("ERRORE VIDEO: "+errorName+" — "+errorMessage);
 
   }finally{
-
+    // UN SOLO FINALLY: non duplicare questo blocco.
     busy=false;
-
   }
 }
 
 /* PULSANTE INIZIA */
 
 $("startBtn").addEventListener("click",()=>{
-
   if(!mediaPermissionGranted){
     $("permissionScreen").classList.remove("hidden");
     return;
@@ -1036,7 +644,6 @@ $("startBtn").addEventListener("click",()=>{
   }
 
   clearMessages();
-
   stopRoom();
   showControls(true);
 
@@ -1048,66 +655,48 @@ $("startBtn").addEventListener("click",()=>{
     country:$("country").value,
     countryFilter:$("countryFilter").value
   });
-
 });
 
 /* PROSSIMA PERSONA */
 
 $("nextBtn").addEventListener("click",()=>{
-
   stopRoom();
   clearMessages();
-
   status("Cerchiamo la prossima persona...");
-
   socket.emit("next");
-
 });
 
 /* USCITA */
 
 $("exitBtn").addEventListener("click",()=>{
-
   stopRoom();
   socket.emit("next");
-
   showControls(false);
-
   status("Hai lasciato la videochat.");
-
 });
 
 /* SEGNALAZIONE */
 
 $("reportBtn").addEventListener("click",()=>{
-
   if(!matched)return;
 
   const reason=prompt("Perché vuoi segnalare questa persona?");
-
   if(reason===null)return;
 
   socket.emit("report-user",reason||"Altro");
-
   stopRoom();
   showControls(false);
-
   status("Segnalazione inviata. Grazie.");
-
 });
 
 /* CHAT */
 
 function sendMessage(){
-
   const message=$("chatInput").value.trim();
-
   if(!message||!matched)return;
 
   socket.emit("chat-message",message);
-
   $("chatInput").value="";
-
 }
 
 $("sendBtn").addEventListener("click",sendMessage);
@@ -1164,37 +753,21 @@ socket.on("error-message",message=>{
 /* 15 LINGUE */
 
 const languages={
-
 it:["✦ INIZIA","⟳ PROSSIMA","✕ ESCI","⚑ SEGNALA","INVIA","Scrivi un messaggio...","CHAT TALKO","IL MONDO TI ASPETTA","Benvenuto su TALKO","Per incontrare persone da tutto il mondo, TALKO ha bisogno di accedere alla tua videocamera e al microfono.","CONSENTI E CONTINUA"],
-
 en:["✦ START","⟳ NEXT","✕ EXIT","⚑ REPORT","SEND","Write a message...","TALKO CHAT","THE WORLD IS WAITING","Welcome to TALKO","To meet people from around the world, TALKO needs access to your camera and microphone.","ALLOW AND CONTINUE"],
-
 es:["✦ EMPEZAR","⟳ SIGUIENTE","✕ SALIR","⚑ DENUNCIAR","ENVIAR","Escribe un mensaje...","CHAT TALKO","EL MUNDO TE ESPERA","Bienvenido a TALKO","Para conocer personas de todo el mundo, TALKO necesita acceder a tu cámara y micrófono.","PERMITIR Y CONTINUAR"],
-
 fr:["✦ COMMENCER","⟳ SUIVANT","✕ QUITTER","⚑ SIGNALER","ENVOYER","Écrire un message...","CHAT TALKO","LE MONDE T'ATTEND","Bienvenue sur TALKO","Pour rencontrer des personnes du monde entier, TALKO a besoin d'accéder à votre caméra et à votre microphone.","AUTORISER ET CONTINUER"],
-
 de:["✦ STARTEN","⟳ WEITER","✕ BEENDEN","⚑ MELDEN","SENDEN","Nachricht schreiben...","TALKO CHAT","DIE WELT ERWARTET DICH","Willkommen bei TALKO","Um Menschen aus aller Welt kennenzulernen, benötigt TALKO Zugriff auf Kamera und Mikrofon.","ERLAUBEN UND WEITER"],
-
 pt:["✦ INICIAR","⟳ PRÓXIMO","✕ SAIR","⚑ DENUNCIAR","ENVIAR","Escreva uma mensagem...","CHAT TALKO","O MUNDO ESPERA POR TI","Bem-vindo ao TALKO","Para conhecer pessoas de todo o mundo, TALKO precisa de acesso à câmera e ao microfone.","PERMITIR E CONTINUAR"],
-
 ro:["✦ ÎNCEPE","⟳ URMĂTORUL","✕ IEȘI","⚑ RAPORTEAZĂ","TRIMITE","Scrie un mesaj...","TALKO CHAT","LUMEA TE AȘTEAPTĂ","Bine ai venit pe TALKO","Pentru a întâlni oameni din toată lumea, TALKO are nevoie de acces la cameră și microfon.","PERMITE ȘI CONTINUĂ"],
-
 sq:["✦ FILLIM","⟳ TJETRI","✕ DIL","⚑ RAPORTO","DËRGO","Shkruaj një mesazh...","CHAT TALKO","BOTA TË PRET","Mirë se vjen në TALKO","Për të takuar njerëz nga e gjithë bota, TALKO ka nevojë për kamerën dhe mikrofonin.","LEJO DHE VAZHDO"],
-
 ru:["✦ НАЧАТЬ","⟳ ДАЛЕЕ","✕ ВЫЙТИ","⚑ ЖАЛОБА","ОТПРАВИТЬ","Напишите сообщение...","ЧАТ TALKO","МИР ЖДЁТ ТЕБЯ","Добро пожаловать в TALKO","Для общения с людьми со всего мира TALKO нужен доступ к камере и микрофону.","РАЗРЕШИТЬ И ПРОДОЛЖИТЬ"],
-
 tr:["✦ BAŞLA","⟳ SONRAKİ","✕ ÇIK","⚑ BİLDİR","GÖNDER","Mesaj yaz...","TALKO SOHBET","DÜNYA SENİ BEKLİYOR","TALKO'ya hoş geldin","Dünyanın her yerinden insanlarla tanışmak için TALKO'nun kamerana ve mikrofonuna erişmesi gerekiyor.","İZİN VER VE DEVAM ET"],
-
 ar:["✦ ابدأ","⟳ التالي","✕ خروج","⚑ إبلاغ","إرسال","اكتب رسالة...","دردشة TALKO","العالم ينتظرك","مرحبًا بك في TALKO","للتواصل مع أشخاص من جميع أنحاء العالم، يحتاج TALKO إلى الوصول إلى الكاميرا والميكروفون.","السماح والمتابعة"],
-
 hi:["✦ शुरू करें","⟳ अगला","✕ बाहर","⚑ रिपोर्ट","भेजें","संदेश लिखें...","TALKO चैट","दुनिया आपका इंतज़ार कर रही है","TALKO में आपका स्वागत है","दुनिया भर के लोगों से मिलने के लिए TALKO को आपके कैमरे और माइक्रोफ़ोन की अनुमति चाहिए।","अनुमति दें और जारी रखें"],
-
 ja:["✦ スタート","⟳ 次へ","✕ 終了","⚑ 報告","送信","メッセージを書く...","TALKOチャット","世界があなたを待っている","TALKOへようこそ","世界中の人と出会うには、カメラとマイクへのアクセスが必要です。","許可して続行"],
-
 zh:["✦ 开始","⟳ 下一个","✕ 退出","⚑ 举报","发送","输入消息...","TALKO聊天","世界在等着你","欢迎来到 TALKO","为了与世界各地的人交流，TALKO 需要访问你的摄像头和麦克风。","允许并继续"],
-
 pl:["✦ START","⟳ NASTĘPNY","✕ WYJDŹ","⚑ ZGŁOŚ","WYŚLIJ","Napisz wiadomość...","CZAT TALKO","ŚWIAT NA CIEBIE CZEKA","Witamy w TALKO","Aby poznawać ludzi z całego świata, TALKO potrzebuje dostępu do kamery i mikrofonu.","ZEZWÓL I KONTYNUUJ"]
-
 };
 
 const lang=(navigator.language||"it").slice(0,2).toLowerCase();
@@ -1206,9 +779,7 @@ $("exitBtn").textContent=t[2];
 $("reportBtn").textContent=t[3];
 $("sendBtn").textContent=t[4];
 $("chatInput").placeholder=t[5];
-
 document.querySelector(".chat-head strong").textContent=t[6];
-
 $("splashTagline").textContent=t[7];
 $("permissionTitle").textContent=t[8];
 $("permissionDescription").textContent=t[9];
@@ -1223,16 +794,13 @@ if(lang==="ar"){
 /* APERTURA E RICHIESTA PERMESSI */
 
 setTimeout(()=>{
-
   $("talkoSplash").classList.add("hide");
 
   setTimeout(()=>{
     $("permissionScreen").classList.remove("hidden");
   },700);
-
 },2000);
 
 </script>
-
 </body>
 </html>
