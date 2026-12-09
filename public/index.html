@@ -6,75 +6,527 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090711">
 <title>TALKO — Meet the world</title>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-:root{--bg:#090711;--panel:#151222;--purple:#8b5cf6;--pink:#d946ef;--muted:#aaa4bd}
+
+:root{
+  --bg:#090711;
+  --panel:#151222;
+  --purple:#8b5cf6;
+  --pink:#d946ef;
+  --muted:#aaa4bd;
+}
+
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#5121a544,transparent 42%),radial-gradient(ellipse at 90% 80%,#a21caf22,transparent 40%),var(--bg);color:white;font-family:Inter,Arial,sans-serif}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%,#5121a544,transparent 42%),
+    radial-gradient(ellipse at 90% 80%,#a21caf22,transparent 40%),
+    var(--bg);
+  color:white;
+  font-family:Inter,Arial,sans-serif;
+}
+
 button,input,select{font:inherit}
 button{cursor:pointer}
+
+/* SCHERMATA INIZIALE TALKO */
+
+#talkoSplash{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 50% 45%,#54218b 0%,#211039 35%,#0b0813 75%,#07060d 100%);
+  transition:opacity .7s ease,visibility .7s ease;
+}
+
+#talkoSplash.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+
+.splash-particles{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+
+.splash-particles span{
+  position:absolute;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#d8b4fe;
+  box-shadow:0 0 15px #c084fc,0 0 25px #a855f7;
+  animation:particleFloat 5s infinite ease-in-out;
+}
+
+.splash-particles span:nth-child(1){left:15%;top:20%;animation-delay:0s}
+.splash-particles span:nth-child(2){left:80%;top:25%;animation-delay:1s}
+.splash-particles span:nth-child(3){left:25%;top:75%;animation-delay:2s}
+.splash-particles span:nth-child(4){left:75%;top:80%;animation-delay:.5s}
+.splash-particles span:nth-child(5){left:50%;top:15%;animation-delay:1.5s}
+.splash-particles span:nth-child(6){left:90%;top:55%;animation-delay:2.5s}
+.splash-particles span:nth-child(7){left:10%;top:55%;animation-delay:1.2s}
+.splash-particles span:nth-child(8){left:60%;top:90%;animation-delay:2.2s}
+
+@keyframes particleFloat{
+  0%,100%{transform:translateY(0) scale(.7);opacity:.3}
+  50%{transform:translateY(-35px) scale(1.5);opacity:1}
+}
+
+.splash-orb{
+  width:112px;
+  height:112px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  font-size:48px;
+  color:white;
+  background:linear-gradient(145deg,#c4a5ff,#7c3aed,#d946ef);
+  box-shadow:0 0 35px #a855f7,0 0 90px #9333ea77;
+  animation:splashPulse 1.4s ease-in-out infinite alternate;
+  position:relative;
+  z-index:2;
+}
+
+@keyframes splashPulse{
+  from{transform:scale(.94);filter:brightness(.9)}
+  to{transform:scale(1.07);filter:brightness(1.3)}
+}
+
+.splash-logo{
+  position:relative;
+  z-index:2;
+  margin-top:28px;
+  font-size:58px;
+  font-weight:900;
+  letter-spacing:-4px;
+  color:white;
+  text-shadow:0 0 30px #a855f7;
+  animation:logoAppear 1s ease both;
+}
+
+.splash-logo span{color:#d946ef}
+
+@keyframes logoAppear{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+#splashTagline{
+  position:relative;
+  z-index:2;
+  margin-top:12px;
+  font-size:10px;
+  letter-spacing:4px;
+  color:#e9d5ff;
+  text-align:center;
+}
+
+.splash-loader{
+  position:relative;
+  z-index:2;
+  width:100px;
+  height:3px;
+  margin-top:38px;
+  border-radius:10px;
+  background:linear-gradient(90deg,#7c3aed,#e879f9);
+  box-shadow:0 0 15px #a855f7;
+  animation:splashLoad 1.3s ease-in-out infinite;
+}
+
+@keyframes splashLoad{
+  0%{transform:scaleX(.2);opacity:.5}
+  50%{transform:scaleX(1);opacity:1}
+  100%{transform:scaleX(.2);opacity:.5}
+}
+
+/* APPLICAZIONE */
+
 .app{max-width:1180px;margin:auto;padding:20px}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 25px}
-.logo{font-size:34px;font-weight:900;letter-spacing:-2px;background:linear-gradient(100deg,#fff,#c4a5ff,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tagline{font-size:10px;color:#aaa4bd;letter-spacing:3px;margin-top:3px}
-.online{border:1px solid #a78bfa44;background:#8b5cf622;border-radius:30px;padding:10px 14px;font-size:11px;color:#ddcaff}
-.online i{display:inline-block;width:7px;height:7px;background:#a78bfa;border-radius:50%;margin-right:7px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 4px 25px;
+}
+
+.logo{
+  font-size:34px;
+  font-weight:900;
+  letter-spacing:-2px;
+  background:linear-gradient(100deg,#fff,#c4a5ff,#e879f9);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.tagline{
+  font-size:10px;
+  color:#aaa4bd;
+  letter-spacing:3px;
+  margin-top:3px;
+}
+
+.online{
+  border:1px solid #a78bfa44;
+  background:#8b5cf622;
+  border-radius:30px;
+  padding:10px 14px;
+  font-size:11px;
+  color:#ddcaff;
+}
+
+.online i{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  background:#a78bfa;
+  border-radius:50%;
+  margin-right:7px;
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 310px;
+  gap:18px;
+}
+
 .main{min-width:0}
-.hero{text-align:center;margin:0 0 17px}
-.hero h1{font-size:clamp(23px,4vw,36px);margin:0 0 8px;letter-spacing:-1.5px}
-.hero h1 span{background:linear-gradient(90deg,#a78bfa,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{margin:0;color:var(--muted);font-size:13px}
-.video-shell{position:relative;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#211538,#0d0b16 55%,#21112c);border:1px solid #a78bfa55;min-height:390px;aspect-ratio:16/10;box-shadow:0 20px 70px #0008,0 0 35px #8b5cf622}
-#remoteVideo{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;background:#100d1a}
-.video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;background:radial-gradient(circle,#8b5cf633,transparent 55%)}
-.orb{width:94px;height:94px;border-radius:50%;background:linear-gradient(145deg,#a78bfa,#6d28d9);display:grid;place-items:center;font-size:38px;box-shadow:0 0 45px #8b5cf677;animation:float 3s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-9px);box-shadow:0 0 65px #d946ef88}}
+
+.hero{
+  text-align:center;
+  margin:0 0 17px;
+}
+
+.hero h1{
+  font-size:clamp(23px,4vw,36px);
+  margin:0 0 8px;
+  letter-spacing:-1.5px;
+}
+
+.hero h1 span{
+  background:linear-gradient(90deg,#a78bfa,#e879f9);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero p{
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.video-shell{
+  position:relative;
+  overflow:hidden;
+  border-radius:25px;
+  background:linear-gradient(145deg,#211538,#0d0b16 55%,#21112c);
+  border:1px solid #a78bfa55;
+  min-height:390px;
+  aspect-ratio:16/10;
+  box-shadow:0 20px 70px #0008,0 0 35px #8b5cf622;
+}
+
+#remoteVideo{
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  object-fit:cover;
+  background:#100d1a;
+}
+
+.video-placeholder{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+  background:radial-gradient(circle,#8b5cf633,transparent 55%);
+}
+
+.orb{
+  width:94px;
+  height:94px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#a78bfa,#6d28d9);
+  display:grid;
+  place-items:center;
+  font-size:38px;
+  box-shadow:0 0 45px #8b5cf677;
+  animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+  50%{transform:translateY(-9px);box-shadow:0 0 65px #d946ef88}
+}
+
 .video-placeholder h2{font-size:20px;margin:20px 0 7px}
 .video-placeholder p{font-size:13px;color:var(--muted);margin:0}
-#localVideo{position:absolute;right:17px;top:17px;width:clamp(95px,22%,180px);aspect-ratio:4/5;object-fit:cover;z-index:4;border:2px solid #c4a5ff;border-radius:17px;background:#211538;box-shadow:0 8px 25px #0008}
-.video-label{position:absolute;left:16px;bottom:15px;z-index:4;background:#080611bb;border:1px solid #ffffff22;padding:8px 12px;border-radius:30px;font-size:11px;backdrop-filter:blur(12px)}
-.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:17px 0}
-.btn{border:1px solid #ffffff18;border-radius:14px;padding:14px 19px;color:white;font-size:12px;font-weight:800;letter-spacing:.5px;background:#1a1726;transition:.2s;min-width:110px}
+
+#localVideo{
+  position:absolute;
+  right:17px;
+  top:17px;
+  width:clamp(95px,22%,180px);
+  aspect-ratio:4/5;
+  object-fit:cover;
+  z-index:4;
+  border:2px solid #c4a5ff;
+  border-radius:17px;
+  background:#211538;
+  box-shadow:0 8px 25px #0008;
+}
+
+.video-label{
+  position:absolute;
+  left:16px;
+  bottom:15px;
+  z-index:4;
+  background:#080611bb;
+  border:1px solid #ffffff22;
+  padding:8px 12px;
+  border-radius:30px;
+  font-size:11px;
+  backdrop-filter:blur(12px);
+}
+
+.controls{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:17px 0;
+}
+
+.btn{
+  border:1px solid #ffffff18;
+  border-radius:14px;
+  padding:14px 19px;
+  color:white;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.5px;
+  background:#1a1726;
+  transition:.2s;
+  min-width:110px;
+}
+
 .btn:hover{transform:translateY(-2px);filter:brightness(1.2)}
-.btn.primary{border:0;background:linear-gradient(110deg,#7c3aed,#a855f7,#d946ef);box-shadow:0 7px 25px #8b5cf655}
-.btn.danger{background:#ef44441c;border-color:#ef444455;color:#ff9292}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.sidebar{background:#12101edb;border:1px solid #ffffff18;border-radius:23px;padding:20px;height:fit-content;backdrop-filter:blur(18px)}
+
+.btn.primary{
+  border:0;
+  background:linear-gradient(110deg,#7c3aed,#a855f7,#d946ef);
+  box-shadow:0 7px 25px #8b5cf655;
+}
+
+.btn.danger{
+  background:#ef44441c;
+  border-color:#ef444455;
+  color:#ff9292;
+}
+
+.btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.sidebar{
+  background:#12101edb;
+  border:1px solid #ffffff18;
+  border-radius:23px;
+  padding:20px;
+  height:fit-content;
+  backdrop-filter:blur(18px);
+}
+
 .section-title{font-size:13px;font-weight:800;margin:0 0 17px}
+
 .field{margin-bottom:13px}
-.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 7px}
-.field input,.field select{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff1c;background:#0d0b16;color:white;outline:none}
+
+.field label{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin:0 0 7px;
+}
+
+.field input,.field select{
+  width:100%;
+  padding:13px;
+  border-radius:12px;
+  border:1px solid #ffffff1c;
+  background:#0d0b16;
+  color:white;
+  outline:none;
+}
+
 .field input:focus,.field select:focus{border-color:#9b72f6}
 .field select option{background:#12101e}
-.check{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.5;margin:15px 0}
+
+.check{
+  display:flex;
+  gap:9px;
+  align-items:flex-start;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+  margin:15px 0;
+}
+
 .check input{accent-color:#9b72f6;margin-top:2px}
-.status{border:1px solid #a78bfa33;background:#8b5cf618;padding:12px;border-radius:13px;color:#d8c6ff;font-size:12px;margin:14px 0;min-height:42px}
-.chat{margin-top:17px;background:#12101edb;border:1px solid #ffffff18;border-radius:21px;padding:16px}
-.chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+
+.status{
+  border:1px solid #a78bfa33;
+  background:#8b5cf618;
+  padding:12px;
+  border-radius:13px;
+  color:#d8c6ff;
+  font-size:12px;
+  margin:14px 0;
+  min-height:42px;
+}
+
+.chat{
+  margin-top:17px;
+  background:#12101edb;
+  border:1px solid #ffffff18;
+  border-radius:21px;
+  padding:16px;
+}
+
+.chat-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
 .chat-head strong{font-size:13px}
 .chat-head span{font-size:10px;color:var(--muted)}
-.messages{height:125px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
-.message{max-width:85%;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.4;background:#211b31;align-self:flex-start;overflow-wrap:anywhere}
-.message.you{align-self:flex-end;background:linear-gradient(110deg,#7139c9,#9333b9)}
+
+.messages{
+  height:125px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:4px 0 12px;
+}
+
+.message{
+  max-width:85%;
+  padding:9px 12px;
+  border-radius:12px;
+  font-size:12px;
+  line-height:1.4;
+  background:#211b31;
+  align-self:flex-start;
+  overflow-wrap:anywhere;
+}
+
+.message.you{
+  align-self:flex-end;
+  background:linear-gradient(110deg,#7139c9,#9333b9);
+}
+
 .chat-send{display:flex;gap:8px}
-.chat-send input{flex:1;min-width:0;background:#0d0b16;border:1px solid #ffffff20;border-radius:12px;padding:12px;color:white;outline:none}
-.chat-send button{border:0;border-radius:12px;padding:0 16px;color:white;background:linear-gradient(110deg,#7c3aed,#c026d3);font-weight:800}
-footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
+
+.chat-send input{
+  flex:1;
+  min-width:0;
+  background:#0d0b16;
+  border:1px solid #ffffff20;
+  border-radius:12px;
+  padding:12px;
+  color:white;
+  outline:none;
+}
+
+.chat-send button{
+  border:0;
+  border-radius:12px;
+  padding:0 16px;
+  color:white;
+  background:linear-gradient(110deg,#7c3aed,#c026d3);
+  font-weight:800;
+}
+
+footer{
+  text-align:center;
+  color:#777187;
+  font-size:10px;
+  padding:25px 0 10px;
+}
+
 .hidden{display:none!important}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{order:-1}.video-shell{min-height:300px;aspect-ratio:4/3}}
-@media(max-width:480px){.app{padding:13px}.logo{font-size:29px}.tagline{font-size:9px}.video-shell{min-height:280px;border-radius:20px}.btn{flex:1;padding:13px 8px;min-width:calc(50% - 10px)}.sidebar{padding:16px}}
+
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{order:-1}
+  .video-shell{min-height:300px;aspect-ratio:4/3}
+}
+
+@media(max-width:480px){
+  .app{padding:13px}
+  .logo{font-size:29px}
+  .tagline{font-size:9px}
+  .video-shell{min-height:280px;border-radius:20px}
+  .btn{flex:1;padding:13px 8px;min-width:calc(50% - 10px)}
+  .sidebar{padding:16px}
+}
 </style>
 </head>
+
 <body>
+
+<!-- SCHERMATA DI APERTURA -->
+
+<div id="talkoSplash">
+  <div class="splash-particles">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="splash-orb">✦</div>
+  <div class="splash-logo">TALKO<span>.</span></div>
+  <div id="splashTagline">IL MONDO TI ASPETTA</div>
+  <div class="splash-loader"></div>
+</div>
+
 <div class="app">
+
 <header>
-  <div><div class="logo">TALKO.</div><div class="tagline">MEET THE WORLD</div></div>
+  <div>
+    <div class="logo">TALKO.</div>
+    <div class="tagline">MEET THE WORLD</div>
+  </div>
   <div class="online"><i></i> RANDOM VIDEO CHAT</div>
 </header>
 
 <div class="layout">
+
 <main class="main">
+
   <div class="hero">
     <h1>Il mondo è a un <span>incontro</span> di distanza.</h1>
     <p>Conosci nuove persone, ovunque si trovino.</p>
@@ -83,11 +535,13 @@ footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
   <div class="video-shell">
     <video id="remoteVideo" autoplay playsinline class="hidden"></video>
     <video id="localVideo" autoplay muted playsinline class="hidden"></video>
+
     <div class="video-placeholder" id="placeholder">
       <div class="orb">✦</div>
       <h2>La tua prossima connessione</h2>
       <p>Imposta il tuo profilo e premi INIZIA.</p>
     </div>
+
     <div class="video-label" id="videoLabel">● TALKO VIDEO</div>
   </div>
 
@@ -99,29 +553,49 @@ footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
   </div>
 
   <section class="chat">
-    <div class="chat-head"><strong>CHAT TALKO</strong><span>Messaggi in tempo reale</span></div>
-    <div class="messages" id="messages"><div class="message">I tuoi messaggi appariranno qui.</div></div>
+    <div class="chat-head">
+      <strong>CHAT TALKO</strong>
+      <span>Messaggi in tempo reale</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="message">I tuoi messaggi appariranno qui.</div>
+    </div>
+
     <div class="chat-send">
       <input id="chatInput" maxlength="500" placeholder="Scrivi un messaggio..." disabled>
       <button id="sendBtn" disabled>INVIA</button>
     </div>
   </section>
+
 </main>
 
 <aside class="sidebar">
+
   <h3 class="section-title">✦ PERSONALIZZA IL TUO INCONTRO</h3>
-  <div class="field"><label for="nickname">NICKNAME</label><input id="nickname" maxlength="20" placeholder="Il tuo nickname"></div>
+
+  <div class="field">
+    <label for="nickname">NICKNAME</label>
+    <input id="nickname" maxlength="20" placeholder="Il tuo nickname">
+  </div>
 
   <div class="field">
     <label for="country">IL TUO PAESE</label>
     <select id="country">
-      <option value="IT">🇮🇹 Italia</option><option value="GB">🇬🇧 Regno Unito</option>
-      <option value="US">🇺🇸 Stati Uniti</option><option value="FR">🇫🇷 Francia</option>
-      <option value="DE">🇩🇪 Germania</option><option value="ES">🇪🇸 Spagna</option>
-      <option value="PT">🇵🇹 Portogallo</option><option value="RO">🇷🇴 Romania</option>
-      <option value="AL">🇦🇱 Albania</option><option value="PL">🇵🇱 Polonia</option>
-      <option value="TR">🇹🇷 Turchia</option><option value="JP">🇯🇵 Giappone</option>
-      <option value="IN">🇮🇳 India</option><option value="BR">🇧🇷 Brasile</option>
+      <option value="IT">🇮🇹 Italia</option>
+      <option value="GB">🇬🇧 Regno Unito</option>
+      <option value="US">🇺🇸 Stati Uniti</option>
+      <option value="FR">🇫🇷 Francia</option>
+      <option value="DE">🇩🇪 Germania</option>
+      <option value="ES">🇪🇸 Spagna</option>
+      <option value="PT">🇵🇹 Portogallo</option>
+      <option value="RO">🇷🇴 Romania</option>
+      <option value="AL">🇦🇱 Albania</option>
+      <option value="PL">🇵🇱 Polonia</option>
+      <option value="TR">🇹🇷 Turchia</option>
+      <option value="JP">🇯🇵 Giappone</option>
+      <option value="IN">🇮🇳 India</option>
+      <option value="BR">🇧🇷 Brasile</option>
       <option value="CA">🇨🇦 Canada</option>
     </select>
   </div>
@@ -130,39 +604,78 @@ footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
     <label for="countryFilter">CERCA PERSONE DA</label>
     <select id="countryFilter">
       <option value="ANY">🌍 Tutto il mondo</option>
-      <option value="IT">🇮🇹 Italia</option><option value="GB">🇬🇧 Regno Unito</option>
-      <option value="US">🇺🇸 Stati Uniti</option><option value="FR">🇫🇷 Francia</option>
-      <option value="DE">🇩🇪 Germania</option><option value="ES">🇪🇸 Spagna</option>
-      <option value="PT">🇵🇹 Portogallo</option><option value="RO">🇷🇴 Romania</option>
-      <option value="AL">🇦🇱 Albania</option><option value="PL">🇵🇱 Polonia</option>
-      <option value="TR">🇹🇷 Turchia</option><option value="JP">🇯🇵 Giappone</option>
-      <option value="IN">🇮🇳 India</option><option value="BR">🇧🇷 Brasile</option>
+      <option value="IT">🇮🇹 Italia</option>
+      <option value="GB">🇬🇧 Regno Unito</option>
+      <option value="US">🇺🇸 Stati Uniti</option>
+      <option value="FR">🇫🇷 Francia</option>
+      <option value="DE">🇩🇪 Germania</option>
+      <option value="ES">🇪🇸 Spagna</option>
+      <option value="PT">🇵🇹 Portogallo</option>
+      <option value="RO">🇷🇴 Romania</option>
+      <option value="AL">🇦🇱 Albania</option>
+      <option value="PL">🇵🇱 Polonia</option>
+      <option value="TR">🇹🇷 Turchia</option>
+      <option value="JP">🇯🇵 Giappone</option>
+      <option value="IN">🇮🇳 India</option>
+      <option value="BR">🇧🇷 Brasile</option>
       <option value="CA">🇨🇦 Canada</option>
     </select>
   </div>
 
-  <label class="check"><input type="checkbox" id="ageCheck"><span>Confermo di avere almeno 18 anni e accetto le regole di utilizzo di TALKO.</span></label>
+  <label class="check">
+    <input type="checkbox" id="ageCheck">
+    <span>Confermo di avere almeno 18 anni e accetto le regole di utilizzo di TALKO.</span>
+  </label>
+
   <div class="status" id="status">Pronto per iniziare. ✨</div>
-  <div style="font-size:10px;color:#8e879e;line-height:1.6">Non condividere dati personali con sconosciuti. Rispetta gli altri utenti.</div>
+
+  <div style="font-size:10px;color:#8e879e;line-height:1.6">
+    Non condividere dati personali con sconosciuti. Rispetta gli altri utenti.
+  </div>
+
 </aside>
 </div>
-<footer>© TALKO — MEET THE WORLD · Rispetta gli altri. Divertiti in sicurezza.</footer>
+
+<footer>
+  © TALKO — MEET THE WORLD · Rispetta gli altri. Divertiti in sicurezza.
+</footer>
+
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
+
 <script type="module">
-import {Room,RoomEvent,createLocalTracks} from "https://esm.sh/livekit-client@2.15.6";
+
+import {
+  Room,
+  RoomEvent,
+  createLocalTracks
+} from "https://esm.sh/livekit-client@2.15.6";
 
 const $=id=>document.getElementById(id);
 const socket=io();
-let room=null,localTracks=[],matched=false,busy=false;
 
-function status(message){$("status").textContent=message}
+let room=null;
+let localTracks=[];
+let matched=false;
+let busy=false;
+
+function status(message){
+  $("status").textContent=message;
+}
+
 function showControls(active){
   $("startBtn").classList.toggle("hidden",active);
-  ["nextBtn","reportBtn","exitBtn"].forEach(id=>$(id).classList.toggle("hidden",!active));
+
+  ["nextBtn","reportBtn","exitBtn"].forEach(id=>{
+    $(id).classList.toggle("hidden",!active);
+  });
 }
-function clearMessages(){$("messages").innerHTML=""}
+
+function clearMessages(){
+  $("messages").innerHTML="";
+}
+
 function addMessage(message,who){
   const item=document.createElement("div");
   item.className="message "+(who==="you"?"you":"");
@@ -170,128 +683,309 @@ function addMessage(message,who){
   $("messages").appendChild(item);
   $("messages").scrollTop=$("messages").scrollHeight;
 }
+
 function stopRoom(){
-  if(room){room.disconnect();room=null}
-  localTracks.forEach(track=>{try{track.stop();track.detach()}catch(e){}});
+
+  if(room){
+    room.disconnect();
+    room=null;
+  }
+
+  localTracks.forEach(track=>{
+    try{
+      track.stop();
+      track.detach();
+    }catch(e){}
+  });
+
   localTracks=[];
+
   $("remoteVideo").srcObject=null;
   $("localVideo").srcObject=null;
+
   $("remoteVideo").classList.add("hidden");
   $("localVideo").classList.add("hidden");
+
   $("placeholder").classList.remove("hidden");
+
   matched=false;
+
   $("chatInput").disabled=true;
   $("sendBtn").disabled=true;
 }
+
 async function startRoom(access){
+
   if(busy)return;
+
   busy=true;
+
   try{
+
     stopRoom();
+
     room=new Room();
+
     room.on(RoomEvent.TrackSubscribed,track=>{
+
       if(track.kind==="video"){
         $("placeholder").classList.add("hidden");
         $("remoteVideo").classList.remove("hidden");
         track.attach($("remoteVideo"));
       }
+
       if(track.kind==="audio"){
         const audio=track.attach();
         audio.autoplay=true;
         document.body.appendChild(audio);
       }
+
     });
-    room.on(RoomEvent.TrackUnsubscribed,track=>track.detach());
-    room.on(RoomEvent.Disconnected,()=>{matched=false;status("Connessione video terminata.")});
+
+    room.on(RoomEvent.TrackUnsubscribed,track=>{
+      track.detach();
+    });
+
+    room.on(RoomEvent.Disconnected,()=>{
+      matched=false;
+      status("Connessione video terminata.");
+    });
+
     await room.connect(access.serverUrl,access.token);
-    localTracks=await createLocalTracks({audio:true,video:true});
+
+    localTracks=await createLocalTracks({
+      audio:true,
+      video:true
+    });
+
     for(const track of localTracks){
+
       await room.localParticipant.publishTrack(track);
+
       if(track.kind==="video"){
         track.attach($("localVideo"));
         $("localVideo").classList.remove("hidden");
       }
+
     }
+
     $("placeholder").classList.add("hidden");
     $("chatInput").disabled=false;
     $("sendBtn").disabled=false;
+
     matched=true;
+
     status("Videochat connessa! ✨");
+
   }catch(error){
+
     console.error(error);
+
     status("Problema con videocamera o connessione. Controlla i permessi.");
-  }finally{busy=false}
+
+  }finally{
+
+    busy=false;
+
+  }
 }
 
+/* PULSANTI */
+
 $("startBtn").addEventListener("click",()=>{
-  if(!socket.connected){status("Connessione al server in corso...");return}
-  if(!$("ageCheck").checked){status("Devi confermare di avere almeno 18 anni.");return}
+
+  if(!socket.connected){
+    status("Connessione al server in corso...");
+    return;
+  }
+
+  if(!$("ageCheck").checked){
+    status("Devi confermare di avere almeno 18 anni.");
+    return;
+  }
+
   const nickname=$("nickname").value.trim();
-  if(!nickname){status("Inserisci un nickname per continuare.");$("nickname").focus();return}
+
+  if(!nickname){
+    status("Inserisci un nickname per continuare.");
+    $("nickname").focus();
+    return;
+  }
+
   clearMessages();
   stopRoom();
   showControls(true);
-  status("Stiamo cercando una persona per te...");
-  socket.emit("start",{ageConfirmed:true,nickname,country:$("country").value,countryFilter:$("countryFilter").value});
-});
-$("nextBtn").addEventListener("click",()=>{
-  stopRoom();clearMessages();status("Cerchiamo la prossima persona...");socket.emit("next");
-});
-$("exitBtn").addEventListener("click",()=>{
-  stopRoom();socket.emit("next");showControls(false);status("Hai lasciato la videochat.");
-});
-$("reportBtn").addEventListener("click",()=>{
-  if(!matched)return;
-  const reason=prompt("Perché vuoi segnalare questa persona?");
-  if(reason===null)return;
-  socket.emit("report-user",reason||"Altro");
-  stopRoom();showControls(false);status("Segnalazione inviata. Grazie.");
-});
-function sendMessage(){
-  const message=$("chatInput").value.trim();
-  if(!message||!matched)return;
-  socket.emit("chat-message",message);
-  $("chatInput").value="";
-}
-$("sendBtn").addEventListener("click",sendMessage);
-$("chatInput").addEventListener("keydown",event=>{if(event.key==="Enter")sendMessage()});
 
-socket.on("connect",()=>status("Connesso a TALKO. Pronto!"));
-socket.on("disconnect",()=>{stopRoom();status("Connessione persa. Ricarica la pagina.")});
-socket.on("waiting",()=>status("In attesa di una persona..."));
-socket.on("matched",()=>{status("Persona trovata! Prepariamo la videochat...");$("videoLabel").textContent="● CONNESSIONE TALKO"});
-socket.on("video-access",access=>startRoom(access));
-socket.on("partner-left",()=>{stopRoom();status("L'altra persona ha lasciato la chat. Premi PROSSIMA.")});
-socket.on("chat-message",data=>addMessage(data.message,data.sender));
-socket.on("report-received",()=>status("Segnalazione ricevuta. Grazie."));
-socket.on("error-message",message=>status(message));
+  status("Stiamo cercando una persona per te...");
+
+  socket.emit("start",{
+    ageConfirmed:true,
+    nickname,
+    country:$("country").value,
+    countryFilter:$("countryFilter").value
+  });
+
+});
+
+$("nextBtn").addEventListener("click",()=>{
+
+  stopRoom();
+  clearMessages();
+
+  status("Cerchiamo la prossima persona...");
+
+  socket.emit("next");
+
+});
+
+$("exitBtn").addEventListener("click",()=>{
+
+  stopRoom();
+  socket.emit("next");
+
+  showControls(false);
+
+  status("Hai lasciato la videochat.");
+
+});
+
+$("reportBtn").addEventListener("click",()=>{
+
+  if(!matched)return;
+
+  const reason=prompt("Perché vuoi segnalare questa persona?");
+
+  if(reason===null)return;
+
+  socket.emit("report-user",reason||"Altro");
+
+  stopRoom();
+  showControls(false);
+
+  status("Segnalazione inviata. Grazie.");
+
+});
+
+/* CHAT */
+
+function sendMessage(){
+
+  const message=$("chatInput").value.trim();
+
+  if(!message||!matched)return;
+
+  socket.emit("chat-message",message);
+
+  $("chatInput").value="";
+
+}
+
+$("sendBtn").addEventListener("click",sendMessage);
+
+$("chatInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter")sendMessage();
+});
+
+/* SERVER */
+
+socket.on("connect",()=>{
+  status("Connesso a TALKO. Pronto!");
+});
+
+socket.on("disconnect",()=>{
+  stopRoom();
+  status("Connessione persa. Ricarica la pagina.");
+});
+
+socket.on("waiting",()=>{
+  status("In attesa di una persona...");
+});
+
+socket.on("matched",()=>{
+  status("Persona trovata! Prepariamo la videochat...");
+  $("videoLabel").textContent="● CONNESSIONE TALKO";
+});
+
+socket.on("video-access",access=>{
+  startRoom(access);
+});
+
+socket.on("partner-left",()=>{
+  stopRoom();
+  status("L'altra persona ha lasciato la chat. Premi PROSSIMA.");
+});
+
+socket.on("chat-message",data=>{
+  addMessage(data.message,data.sender);
+});
+
+socket.on("report-received",()=>{
+  status("Segnalazione ricevuta. Grazie.");
+});
+
+socket.on("error-message",message=>{
+  status(message);
+});
+
+/* 15 LINGUE */
 
 const languages={
-it:["✦ INIZIA","⟳ PROSSIMA","✕ ESCI","⚑ SEGNALA","INVIA","Scrivi un messaggio...","CHAT TALKO"],
-en:["✦ START","⟳ NEXT","✕ EXIT","⚑ REPORT","SEND","Write a message...","TALKO CHAT"],
-es:["✦ EMPEZAR","⟳ SIGUIENTE","✕ SALIR","⚑ DENUNCIAR","ENVIAR","Escribe un mensaje...","CHAT TALKO"],
-fr:["✦ COMMENCER","⟳ SUIVANT","✕ QUITTER","⚑ SIGNALER","ENVOYER","Écrire un message...","CHAT TALKO"],
-de:["✦ STARTEN","⟳ WEITER","✕ BEENDEN","⚑ MELDEN","SENDEN","Nachricht schreiben...","TALKO CHAT"],
-pt:["✦ INICIAR","⟳ PRÓXIMO","✕ SAIR","⚑ DENUNCIAR","ENVIAR","Escreva uma mensagem...","CHAT TALKO"],
-ro:["✦ ÎNCEPE","⟳ URMĂTORUL","✕ IEȘI","⚑ RAPORTEAZĂ","TRIMITE","Scrie un mesaj...","CHAT TALKO"],
-sq:["✦ FILLIM","⟳ TJETRI","✕ DIL","⚑ RAPORTO","DËRGO","Shkruaj një mesazh...","CHAT TALKO"],
-ru:["✦ НАЧАТЬ","⟳ ДАЛЕЕ","✕ ВЫЙТИ","⚑ ЖАЛОБА","ОТПРАВИТЬ","Напишите сообщение...","ЧАТ TALKO"],
-tr:["✦ BAŞLA","⟳ SONRAKİ","✕ ÇIK","⚑ BİLDİR","GÖNDER","Mesaj yaz...","TALKO SOHBET"],
-ar:["✦ ابدأ","⟳ التالي","✕ خروج","⚑ إبلاغ","إرسال","اكتب رسالة...","دردشة TALKO"],
-hi:["✦ शुरू करें","⟳ अगला","✕ बाहर","⚑ रिपोर्ट","भेजें","संदेश लिखें...","TALKO चैट"],
-ja:["✦ スタート","⟳ 次へ","✕ 終了","⚑ 報告","送信","メッセージを書く...","TALKOチャット"],
-zh:["✦ 开始","⟳ 下一个","✕ 退出","⚑ 举报","发送","输入消息...","TALKO聊天"],
-pl:["✦ START","⟳ NASTĘPNY","✕ WYJDŹ","⚑ ZGŁOŚ","WYŚLIJ","Napisz wiadomość...","CZAT TALKO"]
+
+it:["✦ INIZIA","⟳ PROSSIMA","✕ ESCI","⚑ SEGNALA","INVIA","Scrivi un messaggio...","CHAT TALKO","IL MONDO TI ASPETTA"],
+
+en:["✦ START","⟳ NEXT","✕ EXIT","⚑ REPORT","SEND","Write a message...","TALKO CHAT","THE WORLD IS WAITING"],
+
+es:["✦ EMPEZAR","⟳ SIGUIENTE","✕ SALIR","⚑ DENUNCIAR","ENVIAR","Escribe un mensaje...","CHAT TALKO","EL MUNDO TE ESPERA"],
+
+fr:["✦ COMMENCER","⟳ SUIVANT","✕ QUITTER","⚑ SIGNALER","ENVOYER","Écrire un message...","CHAT TALKO","LE MONDE T'ATTEND"],
+
+de:["✦ STARTEN","⟳ WEITER","✕ BEENDEN","⚑ MELDEN","SENDEN","Nachricht schreiben...","TALKO CHAT","DIE WELT ERWARTET DICH"],
+
+pt:["✦ INICIAR","⟳ PRÓXIMO","✕ SAIR","⚑ DENUNCIAR","ENVIAR","Escreva uma mensagem...","CHAT TALKO","O MUNDO ESPERA POR TI"],
+
+ro:["✦ ÎNCEPE","⟳ URMĂTORUL","✕ IEȘI","⚑ RAPORTEAZĂ","TRIMITE","Scrie un mesaj...","CHAT TALKO","LUMEA TE AȘTEAPTĂ"],
+
+sq:["✦ FILLIM","⟳ TJETRI","✕ DIL","⚑ RAPORTO","DËRGO","Shkruaj një mesazh...","CHAT TALKO","BOTA TË PRET"],
+
+ru:["✦ НАЧАТЬ","⟳ ДАЛЕЕ","✕ ВЫЙТИ","⚑ ЖАЛОБА","ОТПРАВИТЬ","Напишите сообщение...","ЧАТ TALKO","МИР ЖДЁТ ТЕБЯ"],
+
+tr:["✦ BAŞLA","⟳ SONRAKİ","✕ ÇIK","⚑ BİLDİR","GÖNDER","Mesaj yaz...","TALKO SOHBET","DÜNYA SENİ BEKLİYOR"],
+
+ar:["✦ ابدأ","⟳ التالي","✕ خروج","⚑ إبلاغ","إرسال","اكتب رسالة...","دردشة TALKO","العالم ينتظرك"],
+
+hi:["✦ शुरू करें","⟳ अगला","✕ बाहर","⚑ रिपोर्ट","भेजें","संदेश लिखें...","TALKO चैट","दुनिया आपका इंतज़ार कर रही है"],
+
+ja:["✦ スタート","⟳ 次へ","✕ 終了","⚑ 報告","送信","メッセージを書く...","TALKOチャット","世界があなたを待っている"],
+
+zh:["✦ 开始","⟳ 下一个","✕ 退出","⚑ 举报","发送","输入消息...","TALKO聊天","世界在等着你"],
+
+pl:["✦ START","⟳ NASTĘPNY","✕ WYJDŹ","⚑ ZGŁOŚ","WYŚLIJ","Napisz wiadomość...","CZAT TALKO","ŚWIAT NA CIEBIE CZEKA"]
+
 };
+
 const lang=(navigator.language||"it").slice(0,2).toLowerCase();
 const t=languages[lang]||languages.it;
+
 $("startBtn").textContent=t[0];
 $("nextBtn").textContent=t[1];
 $("exitBtn").textContent=t[2];
 $("reportBtn").textContent=t[3];
 $("sendBtn").textContent=t[4];
 $("chatInput").placeholder=t[5];
+
 document.querySelector(".chat-head strong").textContent=t[6];
+
+/* LINGUA E APERTURA TALKO */
+
+$("splashTagline").textContent=t[7];
+
+document.documentElement.lang=lang;
+
+setTimeout(()=>{
+  $("talkoSplash").classList.add("hide");
+},2000);
+
 </script>
+
 </body>
 </html>
