@@ -34,7 +34,9 @@ body{
 button,input,select{font:inherit}
 button{cursor:pointer}
 
-/* SCHERMATA INIZIALE TALKO */
+.hidden{display:none!important}
+
+/* SCHERMATA INIZIALE */
 
 #talkoSplash{
   position:fixed;
@@ -45,8 +47,7 @@ button{cursor:pointer}
   align-items:center;
   justify-content:center;
   overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 45%,#54218b 0%,#211039 35%,#0b0813 75%,#07060d 100%);
+  background:radial-gradient(circle at 50% 45%,#54218b 0%,#211039 35%,#0b0813 75%,#07060d 100%);
   transition:opacity .7s ease,visibility .7s ease;
 }
 
@@ -59,7 +60,6 @@ button{cursor:pointer}
 .splash-particles{
   position:absolute;
   inset:0;
-  overflow:hidden;
   pointer-events:none;
 }
 
@@ -73,7 +73,7 @@ button{cursor:pointer}
   animation:particleFloat 5s infinite ease-in-out;
 }
 
-.splash-particles span:nth-child(1){left:15%;top:20%;animation-delay:0s}
+.splash-particles span:nth-child(1){left:15%;top:20%}
 .splash-particles span:nth-child(2){left:80%;top:25%;animation-delay:1s}
 .splash-particles span:nth-child(3){left:25%;top:75%;animation-delay:2s}
 .splash-particles span:nth-child(4){left:75%;top:80%;animation-delay:.5s}
@@ -116,15 +116,9 @@ button{cursor:pointer}
   letter-spacing:-4px;
   color:white;
   text-shadow:0 0 30px #a855f7;
-  animation:logoAppear 1s ease both;
 }
 
 .splash-logo span{color:#d946ef}
-
-@keyframes logoAppear{
-  from{opacity:0;transform:translateY(15px)}
-  to{opacity:1;transform:translateY(0)}
-}
 
 #splashTagline{
   position:relative;
@@ -144,7 +138,6 @@ button{cursor:pointer}
   margin-top:38px;
   border-radius:10px;
   background:linear-gradient(90deg,#7c3aed,#e879f9);
-  box-shadow:0 0 15px #a855f7;
   animation:splashLoad 1.3s ease-in-out infinite;
 }
 
@@ -152,6 +145,69 @@ button{cursor:pointer}
   0%{transform:scaleX(.2);opacity:.5}
   50%{transform:scaleX(1);opacity:1}
   100%{transform:scaleX(.2);opacity:.5}
+}
+
+/* PERMESSI */
+
+#permissionScreen{
+  position:fixed;
+  inset:0;
+  z-index:100000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  background:radial-gradient(circle at center,#51218b,#090711 75%);
+}
+
+.permission-card{
+  width:100%;
+  max-width:390px;
+  padding:32px 25px;
+  text-align:center;
+  background:#151222;
+  border:1px solid #a78bfa66;
+  border-radius:25px;
+  box-shadow:0 0 50px #8b5cf644;
+}
+
+.permission-icon{
+  font-size:58px;
+  margin-bottom:12px;
+}
+
+.permission-card h2{
+  font-size:26px;
+  margin:10px 0;
+  letter-spacing:-1px;
+}
+
+.permission-card p{
+  color:#aaa4bd;
+  font-size:13px;
+  line-height:1.7;
+}
+
+#permissionBtn{
+  width:100%;
+  padding:17px;
+  margin-top:17px;
+  border:0;
+  border-radius:15px;
+  color:white;
+  font-size:13px;
+  font-weight:900;
+  background:linear-gradient(110deg,#7c3aed,#a855f7,#d946ef);
+  box-shadow:0 7px 25px #8b5cf655;
+}
+
+#permissionBtn:disabled{
+  opacity:.5;
+}
+
+#permissionError{
+  color:#ff9292;
+  font-size:12px;
 }
 
 /* APPLICAZIONE */
@@ -479,8 +535,6 @@ footer{
   padding:25px 0 10px;
 }
 
-.hidden{display:none!important}
-
 @media(max-width:850px){
   .layout{grid-template-columns:1fr}
   .sidebar{order:-1}
@@ -500,7 +554,7 @@ footer{
 
 <body>
 
-<!-- SCHERMATA DI APERTURA -->
+<!-- SCHERMATA APERTURA -->
 
 <div id="talkoSplash">
   <div class="splash-particles">
@@ -511,6 +565,22 @@ footer{
   <div class="splash-logo">TALKO<span>.</span></div>
   <div id="splashTagline">IL MONDO TI ASPETTA</div>
   <div class="splash-loader"></div>
+</div>
+
+<!-- SCHERMATA PERMESSI -->
+
+<div id="permissionScreen" class="hidden">
+  <div class="permission-card">
+    <div class="permission-icon">🎥</div>
+    <h2 id="permissionTitle">Benvenuto su TALKO</h2>
+    <p id="permissionDescription">
+      Per incontrare persone da tutto il mondo,
+      TALKO ha bisogno di accedere alla tua
+      videocamera e al microfono.
+    </p>
+    <button id="permissionBtn">CONSENTI E CONTINUA</button>
+    <p id="permissionError"></p>
+  </div>
 </div>
 
 <div class="app">
@@ -546,7 +616,7 @@ footer{
   </div>
 
   <div class="controls">
-    <button class="btn primary" id="startBtn">✦ INIZIA</button>
+    <button class="btn primary" id="startBtn" disabled>✦ INIZIA</button>
     <button class="btn primary hidden" id="nextBtn">⟳ PROSSIMA</button>
     <button class="btn danger hidden" id="reportBtn">⚑ SEGNALA</button>
     <button class="btn hidden" id="exitBtn">✕ ESCI</button>
@@ -627,7 +697,7 @@ footer{
     <span>Confermo di avere almeno 18 anni e accetto le regole di utilizzo di TALKO.</span>
   </label>
 
-  <div class="status" id="status">Pronto per iniziare. ✨</div>
+  <div class="status" id="status">Attiva fotocamera e microfono per continuare.</div>
 
   <div style="font-size:10px;color:#8e879e;line-height:1.6">
     Non condividere dati personali con sconosciuti. Rispetta gli altri utenti.
@@ -646,7 +716,12 @@ footer{
 
 <script type="module">
 
-import { Room, RoomEvent, createLocalTracks, VideoPresets } from "https://esm.sh/livekit-client@2.15.6";
+import {
+  Room,
+  RoomEvent,
+  createLocalTracks,
+  VideoPresets
+} from "https://esm.sh/livekit-client@2.15.6";
 
 const $=id=>document.getElementById(id);
 const socket=io();
@@ -655,6 +730,7 @@ let room=null;
 let localTracks=[];
 let matched=false;
 let busy=false;
+let mediaPermissionGranted=false;
 
 function status(message){
   $("status").textContent=message;
@@ -679,6 +755,101 @@ function addMessage(message,who){
   $("messages").appendChild(item);
   $("messages").scrollTop=$("messages").scrollHeight;
 }
+
+/* RICHIESTA PERMESSI */
+
+async function requestMediaPermission(){
+
+  const button=$("permissionBtn");
+  const error=$("permissionError");
+
+  if(!navigator.mediaDevices ||
+     !navigator.mediaDevices.getUserMedia){
+
+    error.textContent=
+      "Il browser non supporta la videocamera. Apri TALKO tramite Safari o un browser compatibile e usa HTTPS.";
+
+    return false;
+  }
+
+  button.disabled=true;
+  button.textContent="ATTIVAZIONE...";
+  error.textContent="";
+
+  let stream=null;
+
+  try{
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:{
+        echoCancellation:true,
+        noiseSuppression:true,
+        autoGainControl:true
+      },
+      video:{
+        width:{ideal:1280},
+        height:{ideal:720},
+        frameRate:{ideal:30}
+      }
+    });
+
+    mediaPermissionGranted=true;
+
+    // Il controllo iniziale serve solo a ottenere il consenso.
+    // I flussi effettivi saranno creati da LiveKit alla connessione.
+
+    stream.getTracks().forEach(track=>track.stop());
+    stream=null;
+
+    $("permissionScreen").classList.add("hidden");
+    $("startBtn").disabled=false;
+
+    status("Fotocamera e microfono autorizzati! ✨");
+
+    return true;
+
+  }catch(e){
+
+    console.error("Errore permessi:",e);
+
+    if(e.name==="NotAllowedError" ||
+       e.name==="PermissionDeniedError"){
+
+      error.textContent=
+        "Accesso negato. Devi autorizzare fotocamera e microfono nelle impostazioni del browser.";
+
+    }else if(e.name==="NotFoundError"){
+
+      error.textContent=
+        "Non abbiamo trovato una videocamera o un microfono disponibili.";
+
+    }else{
+
+      error.textContent=
+        "Impossibile attivare i dispositivi. Riprova.";
+
+    }
+
+    return false;
+
+  }finally{
+
+    if(stream){
+      stream.getTracks().forEach(track=>track.stop());
+    }
+
+    button.disabled=false;
+    button.textContent="RIPROVA";
+
+  }
+}
+
+$("permissionBtn").addEventListener(
+  "click",
+  requestMediaPermission
+);
+
+/* GESTIONE VIDEOCHAT */
 
 function stopRoom(){
 
@@ -720,31 +891,48 @@ async function startRoom(access){
 
     stopRoom();
 
+    if(!mediaPermissionGranted){
+      throw new Error("Permessi multimediali non autorizzati");
+    }
+
+    if(!access || !access.serverUrl || !access.token){
+      throw new Error("Dati di collegamento LiveKit mancanti");
+    }
+
     room=new Room({
-  adaptiveStream: true,
-  dynacast: true,
-  videoCaptureDefaults: {
-    resolution: VideoPresets.h720.resolution
-  },
-  audioCaptureDefaults: {
-    echoCancellation: true,
-    noiseSuppression: true,
-    autoGainControl: true
-  }
-});
+      adaptiveStream:true,
+      dynacast:true,
+      videoCaptureDefaults:{
+        resolution:VideoPresets.h720.resolution
+      },
+      audioCaptureDefaults:{
+        echoCancellation:true,
+        noiseSuppression:true,
+        autoGainControl:true
+      }
+    });
 
     room.on(RoomEvent.TrackSubscribed,track=>{
 
       if(track.kind==="video"){
+
         $("placeholder").classList.add("hidden");
         $("remoteVideo").classList.remove("hidden");
+
         track.attach($("remoteVideo"));
+
+        $("remoteVideo").play().catch(()=>{});
+
       }
 
       if(track.kind==="audio"){
+
         const audio=track.attach();
         audio.autoplay=true;
         document.body.appendChild(audio);
+
+        audio.play().catch(()=>{});
+
       }
 
     });
@@ -754,15 +942,23 @@ async function startRoom(access){
     });
 
     room.on(RoomEvent.Disconnected,()=>{
+
       matched=false;
       status("Connessione video terminata.");
+
     });
 
     await room.connect(access.serverUrl,access.token);
 
     localTracks=await createLocalTracks({
-      audio:true,
-      video:true
+      audio:{
+        echoCancellation:true,
+        noiseSuppression:true,
+        autoGainControl:true
+      },
+      video:{
+        resolution:VideoPresets.h720.resolution
+      }
     });
 
     for(const track of localTracks){
@@ -770,13 +966,18 @@ async function startRoom(access){
       await room.localParticipant.publishTrack(track);
 
       if(track.kind==="video"){
+
         track.attach($("localVideo"));
         $("localVideo").classList.remove("hidden");
+
+        $("localVideo").play().catch(()=>{});
+
       }
 
     }
 
     $("placeholder").classList.add("hidden");
+
     $("chatInput").disabled=false;
     $("sendBtn").disabled=false;
 
@@ -786,9 +987,19 @@ async function startRoom(access){
 
   }catch(error){
 
-    console.error(error);
+    console.error("Errore videochat:",error);
 
-    status("Problema con videocamera o connessione. Controlla i permessi.");
+    stopRoom();
+
+    if(error.name==="NotAllowedError"){
+
+      status("Accesso a videocamera o microfono negato. Controlla i permessi.");
+
+    }else{
+
+      status("Errore di collegamento video. Riprova.");
+
+    }
 
   }finally{
 
@@ -797,9 +1008,14 @@ async function startRoom(access){
   }
 }
 
-/* PULSANTI */
+/* PULSANTE INIZIA */
 
 $("startBtn").addEventListener("click",()=>{
+
+  if(!mediaPermissionGranted){
+    $("permissionScreen").classList.remove("hidden");
+    return;
+  }
 
   if(!socket.connected){
     status("Connessione al server in corso...");
@@ -820,6 +1036,7 @@ $("startBtn").addEventListener("click",()=>{
   }
 
   clearMessages();
+
   stopRoom();
   showControls(true);
 
@@ -834,6 +1051,8 @@ $("startBtn").addEventListener("click",()=>{
 
 });
 
+/* PROSSIMA PERSONA */
+
 $("nextBtn").addEventListener("click",()=>{
 
   stopRoom();
@@ -845,6 +1064,8 @@ $("nextBtn").addEventListener("click",()=>{
 
 });
 
+/* USCITA */
+
 $("exitBtn").addEventListener("click",()=>{
 
   stopRoom();
@@ -855,6 +1076,8 @@ $("exitBtn").addEventListener("click",()=>{
   status("Hai lasciato la videochat.");
 
 });
+
+/* SEGNALAZIONE */
 
 $("reportBtn").addEventListener("click",()=>{
 
@@ -896,7 +1119,9 @@ $("chatInput").addEventListener("keydown",event=>{
 /* SERVER */
 
 socket.on("connect",()=>{
-  status("Connesso a TALKO. Pronto!");
+  status(mediaPermissionGranted
+    ?"Connesso a TALKO. Pronto!"
+    :"Attiva fotocamera e microfono per continuare.");
 });
 
 socket.on("disconnect",()=>{
@@ -923,7 +1148,9 @@ socket.on("partner-left",()=>{
 });
 
 socket.on("chat-message",data=>{
-  addMessage(data.message,data.sender);
+  if(data && typeof data.message==="string"){
+    addMessage(data.message,data.sender);
+  }
 });
 
 socket.on("report-received",()=>{
@@ -938,35 +1165,35 @@ socket.on("error-message",message=>{
 
 const languages={
 
-it:["✦ INIZIA","⟳ PROSSIMA","✕ ESCI","⚑ SEGNALA","INVIA","Scrivi un messaggio...","CHAT TALKO","IL MONDO TI ASPETTA"],
+it:["✦ INIZIA","⟳ PROSSIMA","✕ ESCI","⚑ SEGNALA","INVIA","Scrivi un messaggio...","CHAT TALKO","IL MONDO TI ASPETTA","Benvenuto su TALKO","Per incontrare persone da tutto il mondo, TALKO ha bisogno di accedere alla tua videocamera e al microfono.","CONSENTI E CONTINUA"],
 
-en:["✦ START","⟳ NEXT","✕ EXIT","⚑ REPORT","SEND","Write a message...","TALKO CHAT","THE WORLD IS WAITING"],
+en:["✦ START","⟳ NEXT","✕ EXIT","⚑ REPORT","SEND","Write a message...","TALKO CHAT","THE WORLD IS WAITING","Welcome to TALKO","To meet people from around the world, TALKO needs access to your camera and microphone.","ALLOW AND CONTINUE"],
 
-es:["✦ EMPEZAR","⟳ SIGUIENTE","✕ SALIR","⚑ DENUNCIAR","ENVIAR","Escribe un mensaje...","CHAT TALKO","EL MUNDO TE ESPERA"],
+es:["✦ EMPEZAR","⟳ SIGUIENTE","✕ SALIR","⚑ DENUNCIAR","ENVIAR","Escribe un mensaje...","CHAT TALKO","EL MUNDO TE ESPERA","Bienvenido a TALKO","Para conocer personas de todo el mundo, TALKO necesita acceder a tu cámara y micrófono.","PERMITIR Y CONTINUAR"],
 
-fr:["✦ COMMENCER","⟳ SUIVANT","✕ QUITTER","⚑ SIGNALER","ENVOYER","Écrire un message...","CHAT TALKO","LE MONDE T'ATTEND"],
+fr:["✦ COMMENCER","⟳ SUIVANT","✕ QUITTER","⚑ SIGNALER","ENVOYER","Écrire un message...","CHAT TALKO","LE MONDE T'ATTEND","Bienvenue sur TALKO","Pour rencontrer des personnes du monde entier, TALKO a besoin d'accéder à votre caméra et à votre microphone.","AUTORISER ET CONTINUER"],
 
-de:["✦ STARTEN","⟳ WEITER","✕ BEENDEN","⚑ MELDEN","SENDEN","Nachricht schreiben...","TALKO CHAT","DIE WELT ERWARTET DICH"],
+de:["✦ STARTEN","⟳ WEITER","✕ BEENDEN","⚑ MELDEN","SENDEN","Nachricht schreiben...","TALKO CHAT","DIE WELT ERWARTET DICH","Willkommen bei TALKO","Um Menschen aus aller Welt kennenzulernen, benötigt TALKO Zugriff auf Kamera und Mikrofon.","ERLAUBEN UND WEITER"],
 
-pt:["✦ INICIAR","⟳ PRÓXIMO","✕ SAIR","⚑ DENUNCIAR","ENVIAR","Escreva uma mensagem...","CHAT TALKO","O MUNDO ESPERA POR TI"],
+pt:["✦ INICIAR","⟳ PRÓXIMO","✕ SAIR","⚑ DENUNCIAR","ENVIAR","Escreva uma mensagem...","CHAT TALKO","O MUNDO ESPERA POR TI","Bem-vindo ao TALKO","Para conhecer pessoas de todo o mundo, TALKO precisa de acesso à câmera e ao microfone.","PERMITIR E CONTINUAR"],
 
-ro:["✦ ÎNCEPE","⟳ URMĂTORUL","✕ IEȘI","⚑ RAPORTEAZĂ","TRIMITE","Scrie un mesaj...","CHAT TALKO","LUMEA TE AȘTEAPTĂ"],
+ro:["✦ ÎNCEPE","⟳ URMĂTORUL","✕ IEȘI","⚑ RAPORTEAZĂ","TRIMITE","Scrie un mesaj...","TALKO CHAT","LUMEA TE AȘTEAPTĂ","Bine ai venit pe TALKO","Pentru a întâlni oameni din toată lumea, TALKO are nevoie de acces la cameră și microfon.","PERMITE ȘI CONTINUĂ"],
 
-sq:["✦ FILLIM","⟳ TJETRI","✕ DIL","⚑ RAPORTO","DËRGO","Shkruaj një mesazh...","CHAT TALKO","BOTA TË PRET"],
+sq:["✦ FILLIM","⟳ TJETRI","✕ DIL","⚑ RAPORTO","DËRGO","Shkruaj një mesazh...","CHAT TALKO","BOTA TË PRET","Mirë se vjen në TALKO","Për të takuar njerëz nga e gjithë bota, TALKO ka nevojë për kamerën dhe mikrofonin.","LEJO DHE VAZHDO"],
 
-ru:["✦ НАЧАТЬ","⟳ ДАЛЕЕ","✕ ВЫЙТИ","⚑ ЖАЛОБА","ОТПРАВИТЬ","Напишите сообщение...","ЧАТ TALKO","МИР ЖДЁТ ТЕБЯ"],
+ru:["✦ НАЧАТЬ","⟳ ДАЛЕЕ","✕ ВЫЙТИ","⚑ ЖАЛОБА","ОТПРАВИТЬ","Напишите сообщение...","ЧАТ TALKO","МИР ЖДЁТ ТЕБЯ","Добро пожаловать в TALKO","Для общения с людьми со всего мира TALKO нужен доступ к камере и микрофону.","РАЗРЕШИТЬ И ПРОДОЛЖИТЬ"],
 
-tr:["✦ BAŞLA","⟳ SONRAKİ","✕ ÇIK","⚑ BİLDİR","GÖNDER","Mesaj yaz...","TALKO SOHBET","DÜNYA SENİ BEKLİYOR"],
+tr:["✦ BAŞLA","⟳ SONRAKİ","✕ ÇIK","⚑ BİLDİR","GÖNDER","Mesaj yaz...","TALKO SOHBET","DÜNYA SENİ BEKLİYOR","TALKO'ya hoş geldin","Dünyanın her yerinden insanlarla tanışmak için TALKO'nun kamerana ve mikrofonuna erişmesi gerekiyor.","İZİN VER VE DEVAM ET"],
 
-ar:["✦ ابدأ","⟳ التالي","✕ خروج","⚑ إبلاغ","إرسال","اكتب رسالة...","دردشة TALKO","العالم ينتظرك"],
+ar:["✦ ابدأ","⟳ التالي","✕ خروج","⚑ إبلاغ","إرسال","اكتب رسالة...","دردشة TALKO","العالم ينتظرك","مرحبًا بك في TALKO","للتواصل مع أشخاص من جميع أنحاء العالم، يحتاج TALKO إلى الوصول إلى الكاميرا والميكروفون.","السماح والمتابعة"],
 
-hi:["✦ शुरू करें","⟳ अगला","✕ बाहर","⚑ रिपोर्ट","भेजें","संदेश लिखें...","TALKO चैट","दुनिया आपका इंतज़ार कर रही है"],
+hi:["✦ शुरू करें","⟳ अगला","✕ बाहर","⚑ रिपोर्ट","भेजें","संदेश लिखें...","TALKO चैट","दुनिया आपका इंतज़ार कर रही है","TALKO में आपका स्वागत है","दुनिया भर के लोगों से मिलने के लिए TALKO को आपके कैमरे और माइक्रोफ़ोन की अनुमति चाहिए।","अनुमति दें और जारी रखें"],
 
-ja:["✦ スタート","⟳ 次へ","✕ 終了","⚑ 報告","送信","メッセージを書く...","TALKOチャット","世界があなたを待っている"],
+ja:["✦ スタート","⟳ 次へ","✕ 終了","⚑ 報告","送信","メッセージを書く...","TALKOチャット","世界があなたを待っている","TALKOへようこそ","世界中の人と出会うには、カメラとマイクへのアクセスが必要です。","許可して続行"],
 
-zh:["✦ 开始","⟳ 下一个","✕ 退出","⚑ 举报","发送","输入消息...","TALKO聊天","世界在等着你"],
+zh:["✦ 开始","⟳ 下一个","✕ 退出","⚑ 举报","发送","输入消息...","TALKO聊天","世界在等着你","欢迎来到 TALKO","为了与世界各地的人交流，TALKO 需要访问你的摄像头和麦克风。","允许并继续"],
 
-pl:["✦ START","⟳ NASTĘPNY","✕ WYJDŹ","⚑ ZGŁOŚ","WYŚLIJ","Napisz wiadomość...","CZAT TALKO","ŚWIAT NA CIEBIE CZEKA"]
+pl:["✦ START","⟳ NASTĘPNY","✕ WYJDŹ","⚑ ZGŁOŚ","WYŚLIJ","Napisz wiadomość...","CZAT TALKO","ŚWIAT NA CIEBIE CZEKA","Witamy w TALKO","Aby poznawać ludzi z całego świata, TALKO potrzebuje dostępu do kamery i mikrofonu.","ZEZWÓL I KONTYNUUJ"]
 
 };
 
@@ -982,14 +1209,27 @@ $("chatInput").placeholder=t[5];
 
 document.querySelector(".chat-head strong").textContent=t[6];
 
-/* LINGUA E APERTURA TALKO */
-
 $("splashTagline").textContent=t[7];
+$("permissionTitle").textContent=t[8];
+$("permissionDescription").textContent=t[9];
+$("permissionBtn").textContent=t[10];
 
 document.documentElement.lang=lang;
 
+if(lang==="ar"){
+  document.documentElement.dir="rtl";
+}
+
+/* APERTURA E RICHIESTA PERMESSI */
+
 setTimeout(()=>{
+
   $("talkoSplash").classList.add("hide");
+
+  setTimeout(()=>{
+    $("permissionScreen").classList.remove("hidden");
+  },700);
+
 },2000);
 
 </script>
