@@ -720,7 +720,18 @@ async function startRoom(access){
 
     stopRoom();
 
-    room=new Room();
+    room=new Room({
+  adaptiveStream: true,
+  dynacast: true,
+  videoCaptureDefaults: {
+    resolution: VideoPresets.h720.resolution
+  },
+  audioCaptureDefaults: {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true
+  }
+});
 
     room.on(RoomEvent.TrackSubscribed,track=>{
 
