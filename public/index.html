@@ -138,7 +138,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 }
 #remoteVideo{
   width:100%;height:100%;position:absolute;inset:0;
-  object-fit:cover;background:#100d1a;
+  object-fit:cover;object-position:center;
+  background:#100d1a;
+  transform:none;
 }
 .video-placeholder{
   position:absolute;inset:0;display:flex;flex-direction:column;
@@ -156,9 +158,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .video-placeholder p{font-size:13px;color:var(--muted);margin:0}
 #localVideo{
   position:absolute;right:17px;top:17px;width:clamp(95px,22%,180px);
-  aspect-ratio:4/5;object-fit:cover;z-index:4;
-  border:2px solid #c4a5ff;border-radius:17px;background:#211538;
-  box-shadow:0 8px 25px #0008;
+  aspect-ratio:4/5;object-fit:cover;object-position:center;
+  z-index:4;border:2px solid #c4a5ff;border-radius:17px;
+  background:#211538;box-shadow:0 8px 25px #0008;
+  transform:none;
 }
 .video-label{
   position:absolute;left:16px;bottom:15px;z-index:4;
@@ -218,6 +221,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
   background:linear-gradient(110deg,#7c3aed,#c026d3);font-weight:800;
 }
 footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
+
+/* SCHERMI PICCOLI */
 @media(max-width:850px){
   .layout{grid-template-columns:1fr}
   .sidebar{order:-1}
@@ -230,6 +235,19 @@ footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
   .video-shell{min-height:280px;border-radius:20px}
   .btn{flex:1;padding:13px 8px;min-width:calc(50% - 10px)}
   .sidebar{padding:16px}
+  #localVideo{right:10px;top:10px;width:105px}
+}
+
+/* TELEFONO IN ORIZZONTALE */
+@media(max-height:500px) and (orientation:landscape){
+  .app{padding:10px 18px}
+  header{padding:5px 4px 12px}
+  .hero{margin-bottom:10px}
+  .hero h1{font-size:23px}
+  .video-shell{min-height:220px;aspect-ratio:16/9}
+  #localVideo{width:105px;right:12px;top:12px}
+  .controls{padding:10px 0}
+  .sidebar{padding:14px}
 }
 </style>
 </head>
@@ -397,6 +415,25 @@ let localTracks=[];
 let matched=false;
 let busy=false;
 let mediaPermissionGranted=false;
+let remoteAudioElements=new Set();
+let stoppingRoom=false;
+
+/* IMPOSTAZIONI AUDIO */
+
+const AUDIO_OPTIONS={
+  echoCancellation:true,
+  noiseSuppression:true,
+  autoGainControl:true,
+  channelCount:1
+};
+
+/* IMPOSTAZIONI VIDEO */
+
+const VIDEO_OPTIONS={
+  resolution:VideoPresets.h720.resolution,
+  facingMode:"user",
+  frameRate:30
+};
 
 function status(message){
   $("status").textContent=message;
@@ -440,22 +477,17 @@ async function requestMediaPermission(){
 
   try{
     stream=await navigator.mediaDevices.getUserMedia({
-      audio:{
-        echoCancellation:true,
-        noiseSuppression:true,
-        autoGainControl:true
-      },
+      audio:AUDIO_OPTIONS,
       video:{
         width:{ideal:1280},
         height:{ideal:720},
-        frameRate:{ideal:30}
+        frameRate:{ideal:30},
+        facingMode:"user"
       }
     });
 
     mediaPermissionGranted=true;
 
-    // Il flusso di prova viene chiuso.
-    // LiveKit creerà i flussi effettivi al momento del collegamento.
     stream.getTracks().forEach(track=>track.stop());
     stream=null;
 
@@ -488,32 +520,63 @@ async function requestMediaPermission(){
 
 $("permissionBtn").addEventListener("click",requestMediaPermission);
 
+/* PULIZIA AUDIO REMOTO */
+
+function clearRemoteAudio(){
+  remoteAudioElements.forEach(audio=>{
+    try{
+      audio.pause();
+      audio.srcObject=null;
+      audio.remove();
+    }catch(e){}
+  });
+
+  remoteAudioElements.clear();
+}
+
 /* GESTIONE VIDEOCHAT */
 
 function stopRoom(){
-  if(room){
-    room.disconnect();
-    room=null;
+  stoppingRoom=true;
+
+  const oldRoom=room;
+  room=null;
+
+  if(oldRoom){
+    try{
+      oldRoom.disconnect();
+    }catch(e){
+      console.warn("Errore disconnessione:",e);
+    }
   }
 
   localTracks.forEach(track=>{
     try{
-      track.stop();
       track.detach();
+      track.stop();
     }catch(e){}
   });
 
   localTracks=[];
 
+  clearRemoteAudio();
+
+  $("remoteVideo").pause();
+  $("localVideo").pause();
+
   $("remoteVideo").srcObject=null;
   $("localVideo").srcObject=null;
+
   $("remoteVideo").classList.add("hidden");
   $("localVideo").classList.add("hidden");
   $("placeholder").classList.remove("hidden");
 
   matched=false;
+
   $("chatInput").disabled=true;
   $("sendBtn").disabled=true;
+
+  stoppingRoom=false;
 }
 
 async function startRoom(access){
@@ -535,75 +598,133 @@ async function startRoom(access){
       adaptiveStream:true,
       dynacast:true,
       videoCaptureDefaults:{
-        resolution:VideoPresets.h720.resolution
+        resolution:VideoPresets.h720.resolution,
+        facingMode:"user",
+        frameRate:30
       },
-      audioCaptureDefaults:{
-        echoCancellation:true,
-        noiseSuppression:true,
-        autoGainControl:true
-      }
+      audioCaptureDefaults:AUDIO_OPTIONS
     });
 
-    room.on(RoomEvent.TrackSubscribed,track=>{
+    const currentRoom=room;
+
+    /* VIDEO E AUDIO DELLA PERSONA REMOTA */
+
+    currentRoom.on(RoomEvent.TrackSubscribed,(track)=>{
       if(track.kind==="video"){
         $("placeholder").classList.add("hidden");
         $("remoteVideo").classList.remove("hidden");
+
         track.attach($("remoteVideo"));
-        $("remoteVideo").play().catch(()=>{});
+
+        $("remoteVideo").playsInline=true;
+        $("remoteVideo").autoplay=true;
+
+        $("remoteVideo").play().catch(error=>{
+          console.warn("Riproduzione video remoto:",error);
+        });
       }
 
       if(track.kind==="audio"){
         const audio=track.attach();
+
         audio.autoplay=true;
+        audio.playsInline=true;
+        audio.muted=false;
+        audio.volume=1;
+
+        audio.style.display="none";
+
         document.body.appendChild(audio);
-        audio.play().catch(()=>{});
+        remoteAudioElements.add(audio);
+
+        audio.play().catch(error=>{
+          console.warn("Riproduzione audio remoto:",error);
+        });
       }
     });
 
-    room.on(RoomEvent.TrackUnsubscribed,track=>{
-      track.detach();
+    /* QUANDO UNA TRACCIA VIENE INTERROTTA */
+
+    currentRoom.on(RoomEvent.TrackUnsubscribed,(track)=>{
+      const detached=track.detach();
+
+      detached.forEach(element=>{
+        if(element instanceof HTMLAudioElement){
+          remoteAudioElements.delete(element);
+          element.pause();
+          element.srcObject=null;
+          element.remove();
+        }
+      });
+
+      if(track.kind==="video"){
+        $("remoteVideo").srcObject=null;
+        $("remoteVideo").classList.add("hidden");
+        $("placeholder").classList.remove("hidden");
+      }
     });
 
-    room.on(RoomEvent.Disconnected,()=>{
-      matched=false;
-      status("Connessione video terminata.");
+    currentRoom.on(RoomEvent.Disconnected,()=>{
+      if(!stoppingRoom && room===currentRoom){
+        matched=false;
+        clearRemoteAudio();
+        status("Connessione video terminata.");
+      }
     });
 
-    // COLLEGAMENTO LIVEKIT
-    await room.connect(access.serverUrl,access.token);
+    /* COLLEGAMENTO LIVEKIT */
 
-    // CREAZIONE AUDIO E VIDEO
+    await currentRoom.connect(access.serverUrl,access.token);
+
+    if(room!==currentRoom){
+      return;
+    }
+
+    /* CREAZIONE AUDIO E VIDEO */
+
     localTracks=await createLocalTracks({
-      audio:{
-        echoCancellation:true,
-        noiseSuppression:true,
-        autoGainControl:true
-      },
-      video:{
-        resolution:VideoPresets.h720.resolution
-      }
+      audio:AUDIO_OPTIONS,
+      video:VIDEO_OPTIONS
     });
+
+    if(room!==currentRoom){
+      localTracks.forEach(track=>{
+        try{
+          track.stop();
+          track.detach();
+        }catch(e){}
+      });
+      localTracks=[];
+      return;
+    }
 
     for(const track of localTracks){
-      await room.localParticipant.publishTrack(track);
+      await currentRoom.localParticipant.publishTrack(track);
 
       if(track.kind==="video"){
         track.attach($("localVideo"));
+
         $("localVideo").classList.remove("hidden");
-        $("localVideo").play().catch(()=>{});
+        $("localVideo").muted=true;
+        $("localVideo").playsInline=true;
+
+        $("localVideo").play().catch(error=>{
+          console.warn("Riproduzione anteprima locale:",error);
+        });
       }
     }
 
     $("placeholder").classList.add("hidden");
+
     $("chatInput").disabled=false;
     $("sendBtn").disabled=false;
+
     matched=true;
     status("Videochat connessa! ✨");
 
   }catch(error){
     console.error("ERRORE TALKO VIDEO:",error);
 
-    // DIAGNOSTICA DETTAGLIATA DEL PROBLEMA
     const errorName=error?.name || "Error";
     const errorMessage=error?.message || String(error);
 
@@ -612,7 +733,6 @@ async function startRoom(access){
     status("ERRORE VIDEO: "+errorName+" — "+errorMessage);
 
   }finally{
-    // UN SOLO FINALLY: non duplicare questo blocco.
     busy=false;
   }
 }
@@ -647,6 +767,8 @@ $("startBtn").addEventListener("click",()=>{
   stopRoom();
   showControls(true);
 
+  $("videoLabel").textContent="● TALKO VIDEO";
+
   status("Stiamo cercando una persona per te...");
 
   socket.emit("start",{
@@ -662,6 +784,9 @@ $("startBtn").addEventListener("click",()=>{
 $("nextBtn").addEventListener("click",()=>{
   stopRoom();
   clearMessages();
+
+  $("videoLabel").textContent="● TALKO VIDEO";
+
   status("Cerchiamo la prossima persona...");
   socket.emit("next");
 });
@@ -672,6 +797,9 @@ $("exitBtn").addEventListener("click",()=>{
   stopRoom();
   socket.emit("next");
   showControls(false);
+
+  $("videoLabel").textContent="● TALKO VIDEO";
+
   status("Hai lasciato la videochat.");
 });
 
@@ -684,8 +812,10 @@ $("reportBtn").addEventListener("click",()=>{
   if(reason===null)return;
 
   socket.emit("report-user",reason||"Altro");
+
   stopRoom();
   showControls(false);
+
   status("Segnalazione inviata. Grazie.");
 });
 
@@ -693,6 +823,7 @@ $("reportBtn").addEventListener("click",()=>{
 
 function sendMessage(){
   const message=$("chatInput").value.trim();
+
   if(!message||!matched)return;
 
   socket.emit("chat-message",message);
@@ -715,6 +846,7 @@ socket.on("connect",()=>{
 
 socket.on("disconnect",()=>{
   stopRoom();
+  showControls(false);
   status("Connessione persa. Ricarica la pagina.");
 });
 
