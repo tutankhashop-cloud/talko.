@@ -1,624 +1,297 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090d19">
-<title>TALKO - Meet the world</title>
-
-<script src="/socket.io/socket.io.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
-#remoteVideo {
-  transition: opacity .4s ease, transform .4s ease;
-}
-
-#remoteVideo.switching {
-  opacity: 0;
-  transform: scale(.97);
-}
-
-#remoteVideo video {
-  animation: videoAppear .5s ease;
-}
-
-@keyframes videoAppear {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090711">
+<title>TALKO — Meet the world</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#090711;--panel:#151222;--purple:#8b5cf6;--pink:#d946ef;--muted:#aaa4bd}
 *{box-sizing:border-box}
-body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px;border-bottom:1px solid #252d42}
-.logo{font-size:38px;font-weight:900;letter-spacing:6px;color:#8b7cff}
-header p{color:#aab2c5}
-main{max-width:850px;margin:25px auto;padding:15px}
-.panel{background:#141c2d;border:1px solid #29334b;border-radius:20px;padding:22px;margin-bottom:18px}
-h2{margin-top:0}
-input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:1px solid #39435c;background:#202b40;color:white;font-size:15px}
-button{background:#7564ff;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.secondary{background:#303c55}
-.danger{background:#a83248}
-label{display:block;color:#d0d5e4;margin:12px 0}
-.videos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.video-box{background:#080b13;border-radius:13px;overflow:hidden}
-video{width:100%;height:240px;object-fit:cover}
-.video-box p{padding:0 10px}
-.status{text-align:center;color:#a99cff;padding:15px}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#messages{height:170px;overflow:auto;background:#080e1a;border-radius:10px;padding:12px;margin:10px 0}
-.msg{padding:8px;border-bottom:1px solid #283149;overflow-wrap:anywhere}
-.small{font-size:12px;color:#8993a9}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#5121a544,transparent 42%),radial-gradient(ellipse at 90% 80%,#a21caf22,transparent 40%),var(--bg);color:white;font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 25px}
+.logo{font-size:34px;font-weight:900;letter-spacing:-2px;background:linear-gradient(100deg,#fff,#c4a5ff,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font-size:10px;color:#aaa4bd;letter-spacing:3px;margin-top:3px}
+.online{border:1px solid #a78bfa44;background:#8b5cf622;border-radius:30px;padding:10px 14px;font-size:11px;color:#ddcaff}
+.online i{display:inline-block;width:7px;height:7px;background:#a78bfa;border-radius:50%;margin-right:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+.main{min-width:0}
+.hero{text-align:center;margin:0 0 17px}
+.hero h1{font-size:clamp(23px,4vw,36px);margin:0 0 8px;letter-spacing:-1.5px}
+.hero h1 span{background:linear-gradient(90deg,#a78bfa,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--muted);font-size:13px}
+.video-shell{position:relative;overflow:hidden;border-radius:25px;background:linear-gradient(145deg,#211538,#0d0b16 55%,#21112c);border:1px solid #a78bfa55;min-height:390px;aspect-ratio:16/10;box-shadow:0 20px 70px #0008,0 0 35px #8b5cf622}
+#remoteVideo{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;background:#100d1a}
+.video-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;background:radial-gradient(circle,#8b5cf633,transparent 55%)}
+.orb{width:94px;height:94px;border-radius:50%;background:linear-gradient(145deg,#a78bfa,#6d28d9);display:grid;place-items:center;font-size:38px;box-shadow:0 0 45px #8b5cf677;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px);box-shadow:0 0 65px #d946ef88}}
+.video-placeholder h2{font-size:20px;margin:20px 0 7px}
+.video-placeholder p{font-size:13px;color:var(--muted);margin:0}
+#localVideo{position:absolute;right:17px;top:17px;width:clamp(95px,22%,180px);aspect-ratio:4/5;object-fit:cover;z-index:4;border:2px solid #c4a5ff;border-radius:17px;background:#211538;box-shadow:0 8px 25px #0008}
+.video-label{position:absolute;left:16px;bottom:15px;z-index:4;background:#080611bb;border:1px solid #ffffff22;padding:8px 12px;border-radius:30px;font-size:11px;backdrop-filter:blur(12px)}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:17px 0}
+.btn{border:1px solid #ffffff18;border-radius:14px;padding:14px 19px;color:white;font-size:12px;font-weight:800;letter-spacing:.5px;background:#1a1726;transition:.2s;min-width:110px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.2)}
+.btn.primary{border:0;background:linear-gradient(110deg,#7c3aed,#a855f7,#d946ef);box-shadow:0 7px 25px #8b5cf655}
+.btn.danger{background:#ef44441c;border-color:#ef444455;color:#ff9292}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.sidebar{background:#12101edb;border:1px solid #ffffff18;border-radius:23px;padding:20px;height:fit-content;backdrop-filter:blur(18px)}
+.section-title{font-size:13px;font-weight:800;margin:0 0 17px}
+.field{margin-bottom:13px}
+.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 7px}
+.field input,.field select{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff1c;background:#0d0b16;color:white;outline:none}
+.field input:focus,.field select:focus{border-color:#9b72f6}
+.field select option{background:#12101e}
+.check{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.5;margin:15px 0}
+.check input{accent-color:#9b72f6;margin-top:2px}
+.status{border:1px solid #a78bfa33;background:#8b5cf618;padding:12px;border-radius:13px;color:#d8c6ff;font-size:12px;margin:14px 0;min-height:42px}
+.chat{margin-top:17px;background:#12101edb;border:1px solid #ffffff18;border-radius:21px;padding:16px}
+.chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.chat-head strong{font-size:13px}
+.chat-head span{font-size:10px;color:var(--muted)}
+.messages{height:125px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
+.message{max-width:85%;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.4;background:#211b31;align-self:flex-start;overflow-wrap:anywhere}
+.message.you{align-self:flex-end;background:linear-gradient(110deg,#7139c9,#9333b9)}
+.chat-send{display:flex;gap:8px}
+.chat-send input{flex:1;min-width:0;background:#0d0b16;border:1px solid #ffffff20;border-radius:12px;padding:12px;color:white;outline:none}
+.chat-send button{border:0;border-radius:12px;padding:0 16px;color:white;background:linear-gradient(110deg,#7c3aed,#c026d3);font-weight:800}
+footer{text-align:center;color:#777187;font-size:10px;padding:25px 0 10px}
 .hidden{display:none!important}
-.chat-input{display:flex;gap:7px}
-.chat-input button{width:100px}
-@media(max-width:550px){
-.videos{grid-template-columns:1fr}
-video{height:220px}
-}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{order:-1}.video-shell{min-height:300px;aspect-ratio:4/3}}
+@media(max-width:480px){.app{padding:13px}.logo{font-size:29px}.tagline{font-size:9px}.video-shell{min-height:280px;border-radius:20px}.btn{flex:1;padding:13px 8px;min-width:calc(50% - 10px)}.sidebar{padding:16px}}
 </style>
 </head>
-
 <body>
-
+<div class="app">
 <header>
-<div class="logo">TALKO</div>
-<p id="tagline">Meet the world. One conversation at a time.</p>
+  <div><div class="logo">TALKO.</div><div class="tagline">MEET THE WORLD</div></div>
+  <div class="online"><i></i> RANDOM VIDEO CHAT</div>
 </header>
 
-<main>
+<div class="layout">
+<main class="main">
+  <div class="hero">
+    <h1>Il mondo è a un <span>incontro</span> di distanza.</h1>
+    <p>Conosci nuove persone, ovunque si trovino.</p>
+  </div>
 
-<section class="panel" id="setup">
-<h2 id="welcome">Welcome to TALKO</h2>
-<p id="intro">Meet new people around the world.</p>
+  <div class="video-shell">
+    <video id="remoteVideo" autoplay playsinline class="hidden"></video>
+    <video id="localVideo" autoplay muted playsinline class="hidden"></video>
+    <div class="video-placeholder" id="placeholder">
+      <div class="orb">✦</div>
+      <h2>La tua prossima connessione</h2>
+      <p>Imposta il tuo profilo e premi INIZIA.</p>
+    </div>
+    <div class="video-label" id="videoLabel">● TALKO VIDEO</div>
+  </div>
 
-<input id="nickname" maxlength="24" placeholder="Your nickname">
+  <div class="controls">
+    <button class="btn primary" id="startBtn">✦ INIZIA</button>
+    <button class="btn primary hidden" id="nextBtn">⟳ PROSSIMA</button>
+    <button class="btn danger hidden" id="reportBtn">⚑ SEGNALA</button>
+    <button class="btn hidden" id="exitBtn">✕ ESCI</button>
+  </div>
 
-<label id="countryLabel">Your country</label>
-<select id="country">
-<option value="IT">Italy</option>
-<option value="US">United States</option>
-<option value="GB">United Kingdom</option>
-<option value="FR">France</option>
-<option value="DE">Germany</option>
-<option value="ES">Spain</option>
-<option value="PT">Portugal</option>
-<option value="BR">Brazil</option>
-<option value="RO">Romania</option>
-<option value="AL">Albania</option>
-<option value="NL">Netherlands</option>
-<option value="PL">Poland</option>
-<option value="TR">Turkey</option>
-<option value="RU">Russia</option>
-<option value="JP">Japan</option>
-<option value="CN">China</option>
-</select>
-
-<label id="filterLabel">Find people from</label>
-<select id="countryFilter">
-<option value="ANY">Any country</option>
-<option value="IT">Italy</option>
-<option value="US">United States</option>
-<option value="GB">United Kingdom</option>
-<option value="FR">France</option>
-<option value="DE">Germany</option>
-<option value="ES">Spain</option>
-<option value="PT">Portugal</option>
-<option value="BR">Brazil</option>
-<option value="RO">Romania</option>
-<option value="AL">Albania</option>
-<option value="NL">Netherlands</option>
-<option value="PL">Poland</option>
-<option value="TR">Turkey</option>
-<option value="RU">Russia</option>
-<option value="JP">Japan</option>
-<option value="CN">China</option>
-</select>
-
-<label>
-<input type="checkbox" id="age" style="width:auto">
-<span id="ageText">I confirm that I am 18 or older.</span>
-</label>
-
-<button id="start">Start chatting</button>
-<p class="small" id="privacy">Be respectful. Never share private information.</p>
-</section>
-
-<section class="panel hidden" id="chatPanel">
-<h2>TALKO</h2>
-
-<div class="videos">
-<div class="video-box">
-<p id="youLabel">You</p>
-<video id="localVideo" autoplay muted playsinline></video>
-</div>
-
-<div class="video-box">
-<p id="partnerLabel">Your match</p>
-<video id="remoteVideo" autoplay playsinline></video>
-</div>
-</div>
-
-<div class="status" id="status">Connecting...</div>
-
-<div class="actions">
-<button id="next">Next</button>
-<button id="block" class="secondary">Block</button>
-<button id="report" class="danger">Report</button>
-</div>
-
-<div id="messages">
-<p class="small" id="chatIntro">Your messages will appear here.</p>
-</div>
-
-<div class="chat-input">
-<input id="message" maxlength="500" placeholder="Write a message...">
-<button id="send">Send</button>
-</div>
-
-<button id="leave" class="secondary">Leave chat</button>
-</section>
-
+  <section class="chat">
+    <div class="chat-head"><strong>CHAT TALKO</strong><span>Messaggi in tempo reale</span></div>
+    <div class="messages" id="messages"><div class="message">I tuoi messaggi appariranno qui.</div></div>
+    <div class="chat-send">
+      <input id="chatInput" maxlength="500" placeholder="Scrivi un messaggio..." disabled>
+      <button id="sendBtn" disabled>INVIA</button>
+    </div>
+  </section>
 </main>
 
-<script>
-const translations = {
-en:{
-tagline:"Meet the world. One conversation at a time.",
-welcome:"Welcome to TALKO",intro:"Meet new people around the world.",
-nickname:"Your nickname",country:"Your country",filter:"Find people from",
-any:"Any country",age:"I confirm that I am 18 or older.",
-start:"Start chatting",privacy:"Be respectful. Never share private information.",
-you:"You",partner:"Your match",connecting:"Connecting...",
-searching:"Searching for someone...",next:"Next",block:"Block",
-report:"Report",chat:"Your messages will appear here.",
-message:"Write a message...",send:"Send",leave:"Leave chat",
-camera:"Camera or microphone unavailable.",offline:"You are not connected.",
-blocked:"User blocked.",reported:"Report received.",connected:"Connected!"
-},
-it:{
-tagline:"Incontra il mondo. Una conversazione alla volta.",
-welcome:"Benvenuto su TALKO",intro:"Conosci nuove persone in tutto il mondo.",
-nickname:"Il tuo nickname",country:"Il tuo Paese",filter:"Cerca persone da",
-any:"Qualsiasi Paese",age:"Confermo di avere almeno 18 anni.",
-start:"Inizia a chattare",privacy:"Rispetta gli altri. Non condividere informazioni private.",
-you:"Tu",partner:"La tua persona",connecting:"Connessione...",
-searching:"Ricerca di una persona...",next:"Prossimo",block:"Blocca",
-report:"Segnala",chat:"I tuoi messaggi appariranno qui.",
-message:"Scrivi un messaggio...",send:"Invia",leave:"Esci dalla chat",
-camera:"Fotocamera o microfono non disponibili.",offline:"Non sei connesso.",
-blocked:"Utente bloccato.",reported:"Segnalazione ricevuta.",connected:"Connesso!"
-},
-fr:{
-tagline:"Rencontrez le monde, une conversation à la fois.",
-welcome:"Bienvenue sur TALKO",intro:"Rencontrez des personnes du monde entier.",
-nickname:"Votre pseudo",country:"Votre pays",filter:"Trouver des personnes de",
-any:"Tous les pays",age:"Je confirme avoir 18 ans ou plus.",
-start:"Commencer",privacy:"Respectez les autres. Ne partagez pas d'informations privées.",
-you:"Vous",partner:"Votre correspondant",connecting:"Connexion...",
-searching:"Recherche d'une personne...",next:"Suivant",block:"Bloquer",
-report:"Signaler",chat:"Vos messages apparaîtront ici.",
-message:"Écrire un message...",send:"Envoyer",leave:"Quitter",
-camera:"Caméra ou microphone indisponible.",offline:"Vous n'êtes pas connecté.",
-blocked:"Utilisateur bloqué.",reported:"Signalement reçu.",connected:"Connecté !"
-},
-de:{
-tagline:"Entdecke die Welt. Ein Gespräch nach dem anderen.",
-welcome:"Willkommen bei TALKO",intro:"Lerne Menschen aus aller Welt kennen.",
-nickname:"Dein Spitzname",country:"Dein Land",filter:"Personen suchen aus",
-any:"Alle Länder",age:"Ich bestätige, dass ich mindestens 18 bin.",
-start:"Chat starten",privacy:"Sei respektvoll. Teile keine privaten Informationen.",
-you:"Du",partner:"Dein Chatpartner",connecting:"Verbinden...",
-searching:"Suche nach einer Person...",next:"Weiter",block:"Blockieren",
-report:"Melden",chat:"Deine Nachrichten erscheinen hier.",
-message:"Nachricht schreiben...",send:"Senden",leave:"Chat verlassen",
-camera:"Kamera oder Mikrofon nicht verfügbar.",offline:"Du bist nicht verbunden.",
-blocked:"Benutzer blockiert.",reported:"Meldung erhalten.",connected:"Verbunden!"
-},
-es:{
-tagline:"Conoce el mundo. Una conversación a la vez.",
-welcome:"Bienvenido a TALKO",intro:"Conoce gente de todo el mundo.",
-nickname:"Tu apodo",country:"Tu país",filter:"Buscar personas de",
-any:"Cualquier país",age:"Confirmo que tengo 18 años o más.",
-start:"Empezar a chatear",privacy:"Respeta a los demás. No compartas información privada.",
-you:"Tú",partner:"Tu pareja",connecting:"Conectando...",
-searching:"Buscando a alguien...",next:"Siguiente",block:"Bloquear",
-report:"Denunciar",chat:"Tus mensajes aparecerán aquí.",
-message:"Escribe un mensaje...",send:"Enviar",leave:"Salir del chat",
-camera:"Cámara o micrófono no disponible.",offline:"No estás conectado.",
-blocked:"Usuario bloqueado.",reported:"Denuncia recibida.",connected:"¡Conectado!"
-},
-pt:{
-tagline:"Conheça o mundo. Uma conversa de cada vez.",
-welcome:"Bem-vindo ao TALKO",intro:"Conheça pessoas do mundo todo.",
-nickname:"Seu apelido",country:"Seu país",filter:"Encontrar pessoas de",
-any:"Qualquer país",age:"Confirmo que tenho 18 anos ou mais.",
-start:"Começar a conversar",privacy:"Respeite os outros. Não compartilhe informações privadas.",
-you:"Você",partner:"Sua conexão",connecting:"Conectando...",
-searching:"Procurando alguém...",next:"Próximo",block:"Bloquear",
-report:"Denunciar",chat:"Suas mensagens aparecerão aqui.",
-message:"Escreva uma mensagem...",send:"Enviar",leave:"Sair do chat",
-camera:"Câmera ou microfone indisponível.",offline:"Você não está conectado.",
-blocked:"Usuário bloqueado.",reported:"Denúncia recebida.",connected:"Conectado!"
-},
-ro:{
-tagline:"Descoperă lumea. O conversație pe rând.",
-welcome:"Bun venit la TALKO",intro:"Cunoaște oameni din întreaga lume.",
-nickname:"Porecla ta",country:"Țara ta",filter:"Caută persoane din",
-any:"Orice țară",age:"Confirm că am cel puțin 18 ani.",
-start:"Începe conversația",privacy:"Respectă-i pe ceilalți. Nu distribui informații private.",
-you:"Tu",partner:"Partenerul tău",connecting:"Se conectează...",
-searching:"Se caută o persoană...",next:"Următorul",block:"Blochează",
-report:"Raportează",chat:"Mesajele tale vor apărea aici.",
-message:"Scrie un mesaj...",send:"Trimite",leave:"Ieși din chat",
-camera:"Camera sau microfonul nu sunt disponibile.",offline:"Nu ești conectat.",
-blocked:"Utilizator blocat.",reported:"Raport primit.",connected:"Conectat!"
-},
-sq:{
-tagline:"Njih botën. Një bisedë në çdo moment.",
-welcome:"Mirë se vjen në TALKO",intro:"Njih njerëz nga e gjithë bota.",
-nickname:"Nofka jote",country:"Shteti yt",filter:"Gjej njerëz nga",
-any:"Çdo shtet",age:"Konfirmoj se jam 18 vjeç ose më shumë.",
-start:"Fillo bisedën",privacy:"Respekto të tjerët. Mos ndaj informacione private.",
-you:"Ti",partner:"Personi tjetër",connecting:"Duke u lidhur...",
-searching:"Duke kërkuar dikë...",next:"Tjetri",block:"Blloko",
-report:"Raporto",chat:"Mesazhet e tua do të shfaqen këtu.",
-message:"Shkruaj një mesazh...",send:"Dërgo",leave:"Dil nga biseda",
-camera:"Kamera ose mikrofoni nuk është i disponueshëm.",offline:"Nuk je i lidhur.",
-blocked:"Përdoruesi u bllokua.",reported:"Raportimi u mor.",connected:"U lidh!"
-},
-ru:{
-tagline:"Откройте мир. Один разговор за раз.",
-welcome:"Добро пожаловать в TALKO",intro:"Знакомьтесь с людьми со всего мира.",
-nickname:"Ваш никнейм",country:"Ваша страна",filter:"Искать людей из",
-any:"Любая страна",age:"Подтверждаю, что мне исполнилось 18 лет.",
-start:"Начать чат",privacy:"Уважайте других. Не делитесь личной информацией.",
-you:"Вы",partner:"Ваш собеседник",connecting:"Подключение...",
-searching:"Поиск собеседника...",next:"Далее",block:"Заблокировать",
-report:"Пожаловаться",chat:"Ваши сообщения появятся здесь.",
-message:"Напишите сообщение...",send:"Отправить",leave:"Выйти из чата",
-camera:"Камера или микрофон недоступны.",offline:"Нет подключения.",
-blocked:"Пользователь заблокирован.",reported:"Жалоба отправлена.",connected:"Подключено!"
-},
-ja:{
-tagline:"世界とつながろう。一つずつ会話を楽しもう。",
-welcome:"TALKOへようこそ",intro:"世界中の人と出会いましょう。",
-nickname:"ニックネーム",country:"国",filter:"相手の国",
-any:"すべての国",age:"18歳以上であることを確認します。",
-start:"チャットを始める",privacy:"相手を尊重し、個人情報を共有しないでください。",
-you:"あなた",partner:"相手",connecting:"接続中...",
-searching:"相手を検索中...",next:"次へ",block:"ブロック",
-report:"報告",chat:"メッセージがここに表示されます。",
-message:"メッセージを書く...",send:"送信",leave:"チャットを終了",
-camera:"カメラまたはマイクを利用できません。",offline:"接続されていません。",
-blocked:"ユーザーをブロックしました。",reported:"報告を受け付けました。",connected:"接続しました！"
-},
-zh:{
-tagline:"探索世界，一次开启一段对话。",
-welcome:"欢迎来到 TALKO",intro:"结识世界各地的新朋友。",
-nickname:"昵称",country:"你的国家",filter:"寻找来自",
-any:"所有国家",age:"我确认自己已满18岁。",
-start:"开始聊天",privacy:"尊重他人。不要分享私人信息。",
-you:"你",partner:"聊天对象",connecting:"正在连接...",
-searching:"正在寻找用户...",next:"下一个",block:"屏蔽",
-report:"举报",chat:"你的消息会显示在这里。",
-message:"输入消息...",send:"发送",leave:"离开聊天",
-camera:"摄像头或麦克风不可用。",offline:"尚未连接。",
-blocked:"用户已屏蔽。",reported:"已收到举报。",connected:"已连接！"
-},
-ar:{
-tagline:"اكتشف العالم، محادثة واحدة في كل مرة.",
-welcome:"مرحبًا بك في TALKO",intro:"تعرّف على أشخاص من جميع أنحاء العالم.",
-nickname:"اسمك المستعار",country:"بلدك",filter:"ابحث عن أشخاص من",
-any:"أي بلد",age:"أؤكد أن عمري 18 عامًا أو أكثر.",
-start:"ابدأ الدردشة",privacy:"احترم الآخرين ولا تشارك معلوماتك الخاصة.",
-you:"أنت",partner:"الشخص الآخر",connecting:"جارٍ الاتصال...",
-searching:"جارٍ البحث عن شخص...",next:"التالي",block:"حظر",
-report:"إبلاغ",chat:"ستظهر رسائلك هنا.",
-message:"اكتب رسالة...",send:"إرسال",leave:"مغادرة الدردشة",
-camera:"الكاميرا أو الميكروفون غير متاح.",offline:"أنت غير متصل.",
-blocked:"تم حظر المستخدم.",reported:"تم استلام البلاغ.",connected:"تم الاتصال!"
-},
-tr:{
-tagline:"Dünyayı keşfet. Her seferinde bir sohbet.",
-welcome:"TALKO'ya hoş geldin",intro:"Dünyanın her yerinden yeni insanlarla tanış.",
-nickname:"Takma adın",country:"Ülken",filter:"Şuradan insan bul",
-any:"Herhangi bir ülke",age:"18 yaşında veya daha büyük olduğumu onaylıyorum.",
-start:"Sohbete başla",privacy:"Saygılı ol. Özel bilgilerini paylaşma.",
-you:"Sen",partner:"Eşleşmen",connecting:"Bağlanıyor...",
-searching:"Birisi aranıyor...",next:"Sonraki",block:"Engelle",
-report:"Şikayet et",chat:"Mesajların burada görünecek.",
-message:"Mesaj yaz...",send:"Gönder",leave:"Sohbetten ayrıl",
-camera:"Kamera veya mikrofon kullanılamıyor.",offline:"Bağlı değilsin.",
-blocked:"Kullanıcı engellendi.",reported:"Bildirim alındı.",connected:"Bağlandı!"
-},
-pl:{
-tagline:"Poznaj świat. Jedna rozmowa na raz.",
-welcome:"Witamy w TALKO",intro:"Poznawaj ludzi z całego świata.",
-nickname:"Twój pseudonim",country:"Twój kraj",filter:"Szukaj osób z",
-any:"Dowolny kraj",age:"Potwierdzam, że mam co najmniej 18 lat.",
-start:"Rozpocznij czat",privacy:"Szanuj innych. Nie udostępniaj prywatnych informacji.",
-you:"Ty",partner:"Twój rozmówca",connecting:"Łączenie...",
-searching:"Szukanie rozmówcy...",next:"Następny",block:"Zablokuj",
-report:"Zgłoś",chat:"Twoje wiadomości pojawią się tutaj.",
-message:"Napisz wiadomość...",send:"Wyślij",leave:"Opuść czat",
-camera:"Kamera lub mikrofon niedostępne.",offline:"Brak połączenia.",
-blocked:"Użytkownik zablokowany.",reported:"Zgłoszenie otrzymane.",connected:"Połączono!"
-},
-nl:{
-tagline:"Ontdek de wereld. Eén gesprek tegelijk.",
-welcome:"Welkom bij TALKO",intro:"Ontmoet nieuwe mensen van over de hele wereld.",
-nickname:"Je bijnaam",country:"Je land",filter:"Zoek mensen uit",
-any:"Elk land",age:"Ik bevestig dat ik 18 jaar of ouder ben.",
-start:"Begin met chatten",privacy:"Respecteer anderen. Deel geen privégegevens.",
-you:"Jij",partner:"Je gesprekspartner",connecting:"Verbinden...",
-searching:"Iemand zoeken...",next:"Volgende",block:"Blokkeren",
-report:"Melden",chat:"Je berichten verschijnen hier.",
-message:"Schrijf een bericht...",send:"Verzenden",leave:"Chat verlaten",
-camera:"Camera of microfoon niet beschikbaar.",offline:"Je bent niet verbonden.",
-blocked:"Gebruiker geblokkeerd.",reported:"Melding ontvangen.",connected:"Verbonden!"
-}
-};
+<aside class="sidebar">
+  <h3 class="section-title">✦ PERSONALIZZA IL TUO INCONTRO</h3>
+  <div class="field"><label for="nickname">NICKNAME</label><input id="nickname" maxlength="20" placeholder="Il tuo nickname"></div>
 
-// Automatic language detection: 15 supported languages.
-const supported = Object.keys(translations);
-const browserLanguages = navigator.languages || [navigator.language || "en"];
-let language = "en";
+  <div class="field">
+    <label for="country">IL TUO PAESE</label>
+    <select id="country">
+      <option value="IT">🇮🇹 Italia</option><option value="GB">🇬🇧 Regno Unito</option>
+      <option value="US">🇺🇸 Stati Uniti</option><option value="FR">🇫🇷 Francia</option>
+      <option value="DE">🇩🇪 Germania</option><option value="ES">🇪🇸 Spagna</option>
+      <option value="PT">🇵🇹 Portogallo</option><option value="RO">🇷🇴 Romania</option>
+      <option value="AL">🇦🇱 Albania</option><option value="PL">🇵🇱 Polonia</option>
+      <option value="TR">🇹🇷 Turchia</option><option value="JP">🇯🇵 Giappone</option>
+      <option value="IN">🇮🇳 India</option><option value="BR">🇧🇷 Brasile</option>
+      <option value="CA">🇨🇦 Canada</option>
+    </select>
+  </div>
 
-for(const item of browserLanguages){
- const code=item.toLowerCase().split("-")[0];
- if(supported.includes(code)){language=code;break;}
-}
+  <div class="field">
+    <label for="countryFilter">CERCA PERSONE DA</label>
+    <select id="countryFilter">
+      <option value="ANY">🌍 Tutto il mondo</option>
+      <option value="IT">🇮🇹 Italia</option><option value="GB">🇬🇧 Regno Unito</option>
+      <option value="US">🇺🇸 Stati Uniti</option><option value="FR">🇫🇷 Francia</option>
+      <option value="DE">🇩🇪 Germania</option><option value="ES">🇪🇸 Spagna</option>
+      <option value="PT">🇵🇹 Portogallo</option><option value="RO">🇷🇴 Romania</option>
+      <option value="AL">🇦🇱 Albania</option><option value="PL">🇵🇱 Polonia</option>
+      <option value="TR">🇹🇷 Turchia</option><option value="JP">🇯🇵 Giappone</option>
+      <option value="IN">🇮🇳 India</option><option value="BR">🇧🇷 Brasile</option>
+      <option value="CA">🇨🇦 Canada</option>
+    </select>
+  </div>
 
-const t=translations[language];
-document.documentElement.lang=language;
-document.documentElement.dir=language==="ar"?"rtl":"ltr";
+  <label class="check"><input type="checkbox" id="ageCheck"><span>Confermo di avere almeno 18 anni e accetto le regole di utilizzo di TALKO.</span></label>
+  <div class="status" id="status">Pronto per iniziare. ✨</div>
+  <div style="font-size:10px;color:#8e879e;line-height:1.6">Non condividere dati personali con sconosciuti. Rispetta gli altri utenti.</div>
+</aside>
+</div>
+<footer>© TALKO — MEET THE WORLD · Rispetta gli altri. Divertiti in sicurezza.</footer>
+</div>
 
-function translate(id,key){
- const el=document.getElementById(id);
- if(el)el.textContent=t[key];
-}
-
-translate("tagline","tagline");
-translate("welcome","welcome");
-translate("intro","intro");
-translate("countryLabel","country");
-translate("filterLabel","filter");
-translate("ageText","age");
-translate("start","start");
-translate("privacy","privacy");
-translate("youLabel","you");
-translate("partnerLabel","partner");
-translate("next","next");
-translate("block","block");
-translate("report","report");
-translate("chatIntro","chat");
-translate("send","send");
-translate("leave","leave");
-document.getElementById("nickname").placeholder=t.nickname;
-document.getElementById("message").placeholder=t.message;
-document.getElementById("countryFilter").options[0].text=t.any;
-
-// Set the initial country from the device region when supported.
-try{
- const region=new Intl.Locale(navigator.language).region;
- if(region && document.querySelector('#country option[value="'+region+'"]')){
-  document.getElementById("country").value=region;
- }
-}catch(e){}
-
-// Videochat and messaging
-const socket=io();
-let room=null;
-let localTracks=[];
+<script src="/socket.io/socket.io.js"></script>
+<script type="module">
+import {Room,RoomEvent,createLocalTracks} from "https://esm.sh/livekit-client@2.15.6";
 
 const $=id=>document.getElementById(id);
+const socket=io();
+let room=null,localTracks=[],matched=false,busy=false;
 
-function status(message){
- $("status").textContent=message;
+function status(message){$("status").textContent=message}
+function showControls(active){
+  $("startBtn").classList.toggle("hidden",active);
+  ["nextBtn","reportBtn","exitBtn"].forEach(id=>$(id).classList.toggle("hidden",!active));
+}
+function clearMessages(){$("messages").innerHTML=""}
+function addMessage(message,who){
+  const item=document.createElement("div");
+  item.className="message "+(who==="you"?"you":"");
+  item.textContent=message;
+  $("messages").appendChild(item);
+  $("messages").scrollTop=$("messages").scrollHeight;
+}
+function stopRoom(){
+  if(room){room.disconnect();room=null}
+  localTracks.forEach(track=>{try{track.stop();track.detach()}catch(e){}});
+  localTracks=[];
+  $("remoteVideo").srcObject=null;
+  $("localVideo").srcObject=null;
+  $("remoteVideo").classList.add("hidden");
+  $("localVideo").classList.add("hidden");
+  $("placeholder").classList.remove("hidden");
+  matched=false;
+  $("chatInput").disabled=true;
+  $("sendBtn").disabled=true;
+}
+async function startRoom(access){
+  if(busy)return;
+  busy=true;
+  try{
+    stopRoom();
+    room=new Room();
+    room.on(RoomEvent.TrackSubscribed,track=>{
+      if(track.kind==="video"){
+        $("placeholder").classList.add("hidden");
+        $("remoteVideo").classList.remove("hidden");
+        track.attach($("remoteVideo"));
+      }
+      if(track.kind==="audio"){
+        const audio=track.attach();
+        audio.autoplay=true;
+        document.body.appendChild(audio);
+      }
+    });
+    room.on(RoomEvent.TrackUnsubscribed,track=>track.detach());
+    room.on(RoomEvent.Disconnected,()=>{matched=false;status("Connessione video terminata.")});
+    await room.connect(access.serverUrl,access.token);
+    localTracks=await createLocalTracks({audio:true,video:true});
+    for(const track of localTracks){
+      await room.localParticipant.publishTrack(track);
+      if(track.kind==="video"){
+        track.attach($("localVideo"));
+        $("localVideo").classList.remove("hidden");
+      }
+    }
+    $("placeholder").classList.add("hidden");
+    $("chatInput").disabled=false;
+    $("sendBtn").disabled=false;
+    matched=true;
+    status("Videochat connessa! ✨");
+  }catch(error){
+    console.error(error);
+    status("Problema con videocamera o connessione. Controlla i permessi.");
+  }finally{busy=false}
 }
 
-function stopVideo(){
- if(room){
-  room.disconnect();
-  room=null;
- }
- localTracks.forEach(track=>{
-  try{track.stop();track.detach().forEach(el=>el.remove());}catch(e){}
- });
- localTracks=[];
- $("localVideo").srcObject=null;
- $("remoteVideo").srcObject=null;
-}
-
-function addMessage(sender,message){
- const div=document.createElement("div");
- div.className="msg";
- const strong=document.createElement("strong");
- strong.textContent=sender+": ";
- div.appendChild(strong);
- div.appendChild(document.createTextNode(message));
- $("messages").appendChild(div);
- $("messages").scrollTop=$("messages").scrollHeight;
-}
-
-async function connectVideo(data){
- try{
-  stopVideo();
-
-  if(!window.LivekitClient)throw new Error("LiveKit unavailable");
-
-  room=new LivekitClient.Room();
-
-  room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{
-   if(track.kind==="video"){
-    const video=track.attach();
-    video.autoplay=true;
-    video.playsInline=true;
-    $("remoteVideo").replaceWith(video);
-    video.id="remoteVideo";
-   }else if(track.kind==="audio"){
-    const audio=track.attach();
-    document.body.appendChild(audio);
-    audio.play().catch(()=>{});
-   }
-  });
-
-  room.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>{
-   track.detach().forEach(el=>el.remove());
-  });
-
-  await room.connect(data.serverUrl,data.token);
-
-  localTracks=await LivekitClient.createLocalTracks({
-   audio:true,
-   video:true
-  });
-
-  await room.localParticipant.publishTracks(localTracks);
-
-  const videoTrack=localTracks.find(track=>track.kind==="video");
-
-  if(videoTrack){
-   const video=videoTrack.attach();
-   video.autoplay=true;
-   video.muted=true;
-   video.playsInline=true;
-   $("localVideo").replaceWith(video);
-   video.id="localVideo";
-  }
-
-  status(t.connected);
-
- }catch(error){
-  console.error(error);
-  status(t.camera);
- }
-}
-
-$("start").onclick=()=>{
- if(!$("age").checked){
-  alert(t.age);
-  return;
- }
-
- if(!$("nickname").value.trim()){
-  $("nickname").focus();
-  return;
- }
-
- if(!socket.connected){
-  status(t.offline);
-  return;
- }
-
- $("setup").classList.add("hidden");
- $("chatPanel").classList.remove("hidden");
- $("messages").innerHTML="";
- status(t.searching);
-
- socket.emit("start",{
-  nickname:$("nickname").value.trim(),
-  ageConfirmed:true,
-  country:$("country").value,
-  countryFilter:$("countryFilter").value
- });
-};
-
-$("next").addEventListener("click",async()=>{
- if(!socket)return;
-
- $("remoteVideo").classList.add("switching");
- status("✨ Nuova persona in arrivo...");
-
- await new Promise(resolve=>setTimeout(resolve,350));
-
- await stopVideo();
- clearMessages();
-
- socket.emit("next");
-
- $("remoteVideo").classList.remove("switching");
+$("startBtn").addEventListener("click",()=>{
+  if(!socket.connected){status("Connessione al server in corso...");return}
+  if(!$("ageCheck").checked){status("Devi confermare di avere almeno 18 anni.");return}
+  const nickname=$("nickname").value.trim();
+  if(!nickname){status("Inserisci un nickname per continuare.");$("nickname").focus();return}
+  clearMessages();
+  stopRoom();
+  showControls(true);
+  status("Stiamo cercando una persona per te...");
+  socket.emit("start",{ageConfirmed:true,nickname,country:$("country").value,countryFilter:$("countryFilter").value});
 });
-
-$("leave").onclick=()=>{
- stopVideo();
- socket.emit("next");
- $("chatPanel").classList.add("hidden");
- $("setup").classList.remove("hidden");
-};
-
+$("nextBtn").addEventListener("click",()=>{
+  stopRoom();clearMessages();status("Cerchiamo la prossima persona...");socket.emit("next");
+});
+$("exitBtn").addEventListener("click",()=>{
+  stopRoom();socket.emit("next");showControls(false);status("Hai lasciato la videochat.");
+});
+$("reportBtn").addEventListener("click",()=>{
+  if(!matched)return;
+  const reason=prompt("Perché vuoi segnalare questa persona?");
+  if(reason===null)return;
+  socket.emit("report-user",reason||"Altro");
+  stopRoom();showControls(false);status("Segnalazione inviata. Grazie.");
+});
 function sendMessage(){
- const message=$("message").value.trim();
- if(!message)return;
- socket.emit("chat-message",message);
- $("message").value="";
+  const message=$("chatInput").value.trim();
+  if(!message||!matched)return;
+  socket.emit("chat-message",message);
+  $("chatInput").value="";
 }
+$("sendBtn").addEventListener("click",sendMessage);
+$("chatInput").addEventListener("keydown",event=>{if(event.key==="Enter")sendMessage()});
 
-$("send").onclick=sendMessage;
+socket.on("connect",()=>status("Connesso a TALKO. Pronto!"));
+socket.on("disconnect",()=>{stopRoom();status("Connessione persa. Ricarica la pagina.")});
+socket.on("waiting",()=>status("In attesa di una persona..."));
+socket.on("matched",()=>{status("Persona trovata! Prepariamo la videochat...");$("videoLabel").textContent="● CONNESSIONE TALKO"});
+socket.on("video-access",access=>startRoom(access));
+socket.on("partner-left",()=>{stopRoom();status("L'altra persona ha lasciato la chat. Premi PROSSIMA.")});
+socket.on("chat-message",data=>addMessage(data.message,data.sender));
+socket.on("report-received",()=>status("Segnalazione ricevuta. Grazie."));
+socket.on("error-message",message=>status(message));
 
-$("message").addEventListener("keydown",event=>{
- if(event.key==="Enter")sendMessage();
-});
-
-$("block").onclick=()=>{
- socket.emit("block-user");
- stopVideo();
- status(t.blocked);
+const languages={
+it:["✦ INIZIA","⟳ PROSSIMA","✕ ESCI","⚑ SEGNALA","INVIA","Scrivi un messaggio...","CHAT TALKO"],
+en:["✦ START","⟳ NEXT","✕ EXIT","⚑ REPORT","SEND","Write a message...","TALKO CHAT"],
+es:["✦ EMPEZAR","⟳ SIGUIENTE","✕ SALIR","⚑ DENUNCIAR","ENVIAR","Escribe un mensaje...","CHAT TALKO"],
+fr:["✦ COMMENCER","⟳ SUIVANT","✕ QUITTER","⚑ SIGNALER","ENVOYER","Écrire un message...","CHAT TALKO"],
+de:["✦ STARTEN","⟳ WEITER","✕ BEENDEN","⚑ MELDEN","SENDEN","Nachricht schreiben...","TALKO CHAT"],
+pt:["✦ INICIAR","⟳ PRÓXIMO","✕ SAIR","⚑ DENUNCIAR","ENVIAR","Escreva uma mensagem...","CHAT TALKO"],
+ro:["✦ ÎNCEPE","⟳ URMĂTORUL","✕ IEȘI","⚑ RAPORTEAZĂ","TRIMITE","Scrie un mesaj...","CHAT TALKO"],
+sq:["✦ FILLIM","⟳ TJETRI","✕ DIL","⚑ RAPORTO","DËRGO","Shkruaj një mesazh...","CHAT TALKO"],
+ru:["✦ НАЧАТЬ","⟳ ДАЛЕЕ","✕ ВЫЙТИ","⚑ ЖАЛОБА","ОТПРАВИТЬ","Напишите сообщение...","ЧАТ TALKO"],
+tr:["✦ BAŞLA","⟳ SONRAKİ","✕ ÇIK","⚑ BİLDİR","GÖNDER","Mesaj yaz...","TALKO SOHBET"],
+ar:["✦ ابدأ","⟳ التالي","✕ خروج","⚑ إبلاغ","إرسال","اكتب رسالة...","دردشة TALKO"],
+hi:["✦ शुरू करें","⟳ अगला","✕ बाहर","⚑ रिपोर्ट","भेजें","संदेश लिखें...","TALKO चैट"],
+ja:["✦ スタート","⟳ 次へ","✕ 終了","⚑ 報告","送信","メッセージを書く...","TALKOチャット"],
+zh:["✦ 开始","⟳ 下一个","✕ 退出","⚑ 举报","发送","输入消息...","TALKO聊天"],
+pl:["✦ START","⟳ NASTĘPNY","✕ WYJDŹ","⚑ ZGŁOŚ","WYŚLIJ","Napisz wiadomość...","CZAT TALKO"]
 };
-
-$("report").onclick=()=>{
- socket.emit("report-user","Other");
- stopVideo();
- status(t.reported);
-};
-
-socket.on("connect",()=>{
- console.log("TALKO connected");
-});
-
-socket.on("disconnect",()=>{
- status(t.offline);
-});
-
-socket.on("waiting",()=>{
- status(t.searching);
-});
-
-socket.on("matched",()=>{
- status(t.connected);
-});
-
-socket.on("video-access",connectVideo);
-
-socket.on("partner-left",()=>{
- stopVideo();
- status(t.searching);
-});
-
-socket.on("chat-message",data=>{
- addMessage(data.sender==="you"?t.you:t.partner,data.message);
-});
-
-socket.on("error-message",message=>{
- status(message);
-});
-
-socket.on("user-blocked",()=>{
- status(t.blocked);
-});
-
-socket.on("report-received",()=>{
- status(t.reported);
-});
+const lang=(navigator.language||"it").slice(0,2).toLowerCase();
+const t=languages[lang]||languages.it;
+$("startBtn").textContent=t[0];
+$("nextBtn").textContent=t[1];
+$("exitBtn").textContent=t[2];
+$("reportBtn").textContent=t[3];
+$("sendBtn").textContent=t[4];
+$("chatInput").placeholder=t[5];
+document.querySelector(".chat-head strong").textContent=t[6];
 </script>
-
 </body>
 </html>
