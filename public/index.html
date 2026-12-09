@@ -9,7 +9,29 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+#remoteVideo {
+  transition: opacity .4s ease, transform .4s ease;
+}
 
+#remoteVideo.switching {
+  opacity: 0;
+  transform: scale(.97);
+}
+
+#remoteVideo video {
+  animation: videoAppear .5s ease;
+}
+
+@keyframes videoAppear {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif}
@@ -510,11 +532,21 @@ $("start").onclick=()=>{
  });
 };
 
-$("next").onclick=()=>{
- stopVideo();
- status(t.searching);
+$("next").addEventListener("click",async()=>{
+ if(!socket)return;
+
+ $("remoteVideo").classList.add("switching");
+ status("✨ Nuova persona in arrivo...");
+
+ await new Promise(resolve=>setTimeout(resolve,350));
+
+ await stopVideo();
+ clearMessages();
+
  socket.emit("next");
-};
+
+ $("remoteVideo").classList.remove("switching");
+});
 
 $("leave").onclick=()=>{
  stopVideo();
